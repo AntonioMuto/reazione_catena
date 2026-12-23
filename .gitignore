@@ -1,0 +1,9 @@
+node_modules/
+dati/
+assets/musica/*
+!assets/musica/_ESEMPIO/
+android/build/
+android/libs/
+android/*.keystore
+*.apk
+*.idsig

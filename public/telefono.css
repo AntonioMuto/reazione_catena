@@ -1,0 +1,79 @@
+html, body { height: 100%; overflow: hidden; background: var(--fondo); overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { position: fixed; left: 0; right: 0; top: 0; bottom: 0; font: 400 19px/1.35 var(--frasi); color: var(--bianco); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#app { --c: var(--luce); position: absolute; left: 0; right: 0; top: 0; height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: var(--notte); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action: manipulation; }
+#su { position: relative; flex: none; display: flex; justify-content: space-between; align-items: baseline; padding: 12px 20px 16px; font: 700 20px/1.2 var(--frasi); color: var(--c); }
+#soldi { font: 800 26px/1 var(--parole); color: var(--bianco); font-feature-settings: 'tnum'; }
+#barra { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--spento); }
+#resta { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--luce); transform-origin: 0 50%; transform: scaleX(0); }
+
+section, #scrivi { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 18px 20px 20px; }
+section.vista { display: flex; }
+/* Il campo resta sempre nella pagina: così la tastiera si apre già col tocco su Prenota. */
+#scrivi { display: flex; position: absolute; left: 0; right: 0; top: 56px; bottom: 0; opacity: 0; pointer-events: none; }
+#scrivi.vista { position: static; opacity: 1; pointer-events: auto; }
+h1 { font: 800 40px/1.05 var(--parole); letter-spacing: -.5px; }
+p { color: var(--lilla); margin-top: 10px; }
+.riempi { flex: 1; min-height: 0; }
+.centro { justify-content: center; text-align: center; }
+.centro.riempi { display: flex; align-items: center; justify-content: center; }
+.centro > div { margin: auto; }
+
+button { border: 0; background: none; border-radius: 18px; font: 700 20px/1.2 var(--frasi); touch-action: manipulation; flex: none; }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--bianco); outline-offset: 2px; }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .4; }
+.pieno { background: var(--c); color: var(--inchiostro); padding: 18px; margin-top: 12px; font-size: 24px; }
+.linea { border: 2px solid var(--spento); padding: 13px; margin-top: 10px; }
+.gigante, .tasto { background: var(--c); color: var(--inchiostro); font: 800 48px/1 var(--parole); border-radius: 34px; }
+.gigante { min-height: 34%; margin-top: 14px; }
+#scelte { display: flex; flex-direction: column; margin-top: 16px; }
+#scelte button { flex: 1; min-height: 80px; margin-bottom: 12px; color: var(--inchiostro); font: 800 38px/1.1 var(--parole); border-radius: 28px; }
+#scelte small { display: block; font: 400 17px/1.4 var(--frasi); }
+
+.scheda { margin-bottom: 14px; }
+.scheda label { display: block; font-size: 17px; color: var(--lilla); }
+.scheda input { width: 100%; margin: 6px 0 12px; padding: 12px 16px; font: 800 28px/1.1 var(--parole); background: var(--fondo); color: var(--k); border: 2px solid var(--k); border-radius: 14px; -webkit-user-select: text; user-select: text; }
+.colori { display: flex; justify-content: space-between; }
+.colori button { width: 11%; padding-top: 11%; border-radius: 50%; }
+.colori button.mio { box-shadow: 0 0 0 4px var(--notte), 0 0 0 8px var(--bianco); }
+.colori button:disabled { opacity: .18; }
+
+.prenota { padding: 14px; }
+.tasto { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 62px; animation: chiama 1.1s ease-in-out infinite alternate; }
+.tasto b { font-weight: 800; letter-spacing: -1px; }
+.tasto span { font: 700 21px/1.3 var(--frasi); margin-top: 8px; }
+.tasto + .tasto:not([hidden]) { margin-top: 12px; }
+@keyframes chiama { to { box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .5); } }
+
+#aiuto { font: 700 25px/1.2 var(--parole); color: var(--luce); margin: 6px 0 12px; }
+#risposta { width: 100%; flex: none; padding: 15px 16px; font: 800 30px/1.1 var(--parole); background: var(--bianco); color: var(--inchiostro); border: 0; border-radius: 16px; -webkit-user-select: text; user-select: text; }
+#toccaA { color: var(--c); }
+#segno { width: 128px; height: 128px; margin: 0 auto 22px; }
+#sotto { font-family: var(--parole); font-size: 22px; }
+#segno svg { width: 100%; height: 100%; }
+#segno path { fill: none; stroke: var(--segno, var(--spento)); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: traccia .6s ease-out; }
+@keyframes traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+#app[data-modo="finale"] { --segno: var(--luce); }
+#app[data-modo="giusta"] { background: #21563a; --segno: var(--giusta); }
+#app[data-modo="sbagliata"] { background: #6a2440; --segno: var(--sbagliata); }
+#app[data-modo="sbagliata"] #segno { animation: scossa .4s; }
+@keyframes scossa { 20%, 60% { transform: translateX(-12px); } 40%, 80% { transform: translateX(12px); } }
+
+/* intesa */
+#intesa .parola { font: 800 58px/1.05 var(--parole); text-align: center; color: var(--luce); margin: auto 0; overflow-wrap: anywhere; }
+#intesa .parola small { display: block; font: 400 19px/1.35 var(--frasi); color: var(--lilla); margin-top: 14px; }
+#intesa .fila { display: flex; margin-top: 12px; flex: none; }
+#intesa .fila button { flex: 1; margin-top: 0; padding: 20px 6px; }
+#intesa .fila button + button { margin-left: 12px; }
+#intesa .stop { background: var(--sbagliata); color: var(--inchiostro); font: 800 74px/1 var(--parole); border-radius: 34px; flex: 1; min-height: 110px; }
+#intesa .stop.basso { flex: none; min-height: 34%; }
+#intesa .si { background: var(--giusta); color: var(--inchiostro); font: 800 40px/1 var(--parole); flex: 1; }
+#intesa .no { background: var(--sbagliata); color: var(--inchiostro); font: 800 32px/1 var(--parole); flex: 1; margin-top: 12px; }
+#intesa .scelto { background: var(--bianco); color: var(--inchiostro); border-color: var(--bianco); }
+
+#regia { display: none; flex: none; padding: 0 14px 14px; }
+.regia #regia { display: flex; }
+#regia button { flex: 1; border: 2px solid var(--spento); padding: 14px 4px; font-size: 17px; margin: 0 4px; }
+#velo { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; background: var(--fondo); padding: 30px 24px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+@media (max-height: 420px) { h1 { font-size: 26px; } #aiuto { font-size: 20px; margin: 2px 0 8px; } #scrivi, section { padding-top: 8px; padding-bottom: 8px; } .pieno { padding: 11px; margin-top: 8px; } #risposta { padding: 9px 14px; font-size: 25px; } #lascia { padding: 7px; margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

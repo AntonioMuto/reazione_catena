@@ -1,0 +1,77 @@
+{
+  "_istruzioni": "Catene da 7 parole, usate quando non ci sono canzoni. Ogni parola è legata a quella prima; \"spiegazione\" racconta il legame. La prima parola non ne ha bisogno. I sinonimi devono avere la stessa iniziale. Vedi ISTRUZIONI.md.",
+  "catene": [
+    {
+      "id": "sole-torre",
+      "catena": [
+        { "parola": "SOLE" },
+        { "parola": "LUNA", "sinonimi": [], "spiegazione": "Il Sole illumina il giorno, la Luna la notte." },
+        { "parola": "MIELE", "sinonimi": [], "spiegazione": "La luna di miele è il viaggio degli sposi." },
+        { "parola": "APE", "sinonimi": ["API"], "spiegazione": "Il miele lo producono le api." },
+        { "parola": "REGINA", "sinonimi": [], "spiegazione": "In ogni alveare c'è un'ape regina." },
+        { "parola": "SCACCHI", "sinonimi": ["SCACCO","SCACCHIERA"], "spiegazione": "La regina è il pezzo più potente degli scacchi." },
+        { "parola": "TORRE", "sinonimi": [], "spiegazione": "La torre è un altro pezzo degli scacchi." }
+      ]
+    },
+    {
+      "id": "pane-rosa",
+      "catena": [
+        { "parola": "PANE" },
+        { "parola": "FORNO", "sinonimi": [], "spiegazione": "Il pane si cuoce nel forno." },
+        { "parola": "PIZZA", "sinonimi": ["PIZZE"], "spiegazione": "Anche la pizza si cuoce nel forno." },
+        { "parola": "MARGHERITA", "sinonimi": [], "spiegazione": "La margherita è la pizza con pomodoro e mozzarella." },
+        { "parola": "FIORE", "sinonimi": ["FIORI"], "spiegazione": "La margherita è anche un fiore." },
+        { "parola": "PETALO", "sinonimi": ["PETALI"], "spiegazione": "Il fiore è fatto di petali." },
+        { "parola": "ROSA", "sinonimi": [], "spiegazione": "I petali di rosa sono i più romantici." }
+      ]
+    },
+    {
+      "id": "neve-bacchetta",
+      "catena": [
+        { "parola": "NEVE" },
+        { "parola": "PUPAZZO", "sinonimi": [], "spiegazione": "Con la neve si fa il pupazzo di neve." },
+        { "parola": "CAROTA", "sinonimi": [], "spiegazione": "Il naso del pupazzo di neve è una carota." },
+        { "parola": "CONIGLIO", "sinonimi": [], "spiegazione": "Il coniglio sgranocchia la carota." },
+        { "parola": "CILINDRO", "sinonimi": [], "spiegazione": "Dal cilindro del prestigiatore spunta un coniglio." },
+        { "parola": "MAGO", "sinonimi": ["MAGIA"], "spiegazione": "Il cilindro è il cappello del mago." },
+        { "parola": "BACCHETTA", "sinonimi": [], "spiegazione": "Il mago agita la bacchetta magica." }
+      ]
+    },
+    {
+      "id": "chiave-bomba",
+      "catena": [
+        { "parola": "CHIAVE" },
+        { "parola": "VIOLINO", "sinonimi": [], "spiegazione": "La chiave di violino apre il pentagramma." },
+        { "parola": "ORCHESTRA", "sinonimi": [], "spiegazione": "Il violino suona nell'orchestra." },
+        { "parola": "DIRETTORE", "sinonimi": [], "spiegazione": "Il direttore d'orchestra guida i musicisti." },
+        { "parola": "GIORNALE", "sinonimi": ["GIORNALI"], "spiegazione": "Anche il giornale ha un direttore." },
+        { "parola": "NOTIZIA", "sinonimi": ["NOTIZIE"], "spiegazione": "Il giornale riporta le notizie." },
+        { "parola": "BOMBA", "sinonimi": [], "spiegazione": "Una notizia clamorosa è una notizia bomba." }
+      ]
+    },
+    {
+      "id": "pirata-speranza",
+      "catena": [
+        { "parola": "PIRATA" },
+        { "parola": "TESORO", "sinonimi": [], "spiegazione": "Il pirata va a caccia del tesoro." },
+        { "parola": "MAPPA", "sinonimi": [], "spiegazione": "Per trovare il tesoro serve la mappa." },
+        { "parola": "STRADA", "sinonimi": ["STRADE"], "spiegazione": "La mappa stradale indica la strada." },
+        { "parola": "SEMAFORO", "sinonimi": ["SEMAFORI"], "spiegazione": "Il semaforo regola il traffico in strada." },
+        { "parola": "VERDE", "sinonimi": [], "spiegazione": "Con il semaforo verde si passa." },
+        { "parola": "SPERANZA", "sinonimi": [], "spiegazione": "Il verde è il colore della speranza." }
+      ]
+    },
+    {
+      "id": "gatto-gelato",
+      "catena": [
+        { "parola": "GATTO" },
+        { "parola": "TOPO", "sinonimi": ["TOPI"], "spiegazione": "Il gatto dà la caccia al topo." },
+        { "parola": "FORMAGGIO", "sinonimi": [], "spiegazione": "Il topo dei cartoni animati va matto per il formaggio." },
+        { "parola": "GRATTUGIA", "sinonimi": [], "spiegazione": "Il formaggio si passa sulla grattugia." },
+        { "parola": "LIMONE", "sinonimi": [], "spiegazione": "Con la grattugia si ricava la scorza di limone." },
+        { "parola": "SORBETTO", "sinonimi": [], "spiegazione": "Il sorbetto al limone rinfresca il pranzo." },
+        { "parola": "GELATO", "sinonimi": [], "spiegazione": "Il sorbetto è un parente del gelato, ma senza latte." }
+      ]
+    }
+  ]
+}

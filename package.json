@@ -1,0 +1,14 @@
+{
+  "name": "reazione",
+  "version": "1.0.0",
+  "description": "Reazione: party game da salotto sulle associazioni di parole",
+  "private": true,
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "apk": "node strumenti/crea-apk.js",
+    "controlla": "node strumenti/controlla.js",
+    "test": "node --test"
+  }
+}

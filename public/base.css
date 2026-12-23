@@ -1,0 +1,10 @@
+@font-face { font-family: Bricolage; src: url(font/bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: block; }
+@font-face { font-family: Atkinson; src: url(font/atkinson-400.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: Atkinson; src: url(font/atkinson-700.woff2) format('woff2'); font-weight: 700; font-display: block; }
+:root {
+  --notte: #1c1645; --fondo: #110c30; --spento: #51478c; --lilla: #cfc6f5; --luce: #ffe3b0; --bianco: #fffaf0; --inchiostro: #150f38;
+  --giusta: #9df08a; --sbagliata: #ff9c8f; --parole: Bricolage, 'Trebuchet MS', sans-serif; --frasi: Atkinson, Verdana, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }

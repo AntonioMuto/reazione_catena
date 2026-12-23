@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110c30">
+<title>Reazione</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="telefono.css">
+</head>
+<body>
+<div id="app" data-modo="avvio">
+  <header id="su">
+    <span id="nome"></span><span id="soldi"></span>
+    <div id="barra"><i id="resta"></i></div>
+  </header>
+
+  <section data-per="scegli">
+    <h1>Scegli la squadra</h1>
+    <div class="riempi" id="scelte"></div>
+    <button class="linea" id="tutti">Un solo telefono per tutti</button>
+    <button class="linea" id="conduttore">Faccio il conduttore</button>
+  </section>
+
+  <section data-per="lobby">
+    <div id="schede"></div>
+    <div class="riempi"></div>
+    <p id="lobbyTesto"></p>
+    <button class="pieno" id="inizia">Inizia</button>
+    <button class="linea" id="cambia">Cambia squadra</button>
+  </section>
+
+  <section data-per="regole">
+    <div class="riempi centro"><div><h1 id="regoleNome"></h1><p>Le regole sono sulla TV.</p></div></div>
+    <button class="gigante" id="pronti">Pronti</button>
+  </section>
+
+  <section data-per="prenota" class="prenota">
+    <button class="tasto" id="p0"><b>Prenota</b><span></span></button>
+    <button class="tasto" id="p1"><b>Prenota</b><span></span></button>
+  </section>
+
+  <form id="scrivi" data-per="scrivi" autocomplete="off">
+    <h1 id="toccaA">Tocca a voi</h1>
+    <p id="aiuto"></p>
+    <input id="risposta" type="text" enterkeyhint="send" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="60" aria-label="La vostra risposta">
+    <button class="pieno" type="submit">Rispondi</button>
+    <button class="linea" type="button" id="lascia">Lascia</button>
+  </form>
+
+  <section data-per="attendi giusta sbagliata finale" class="centro">
+    <div><div id="segno"></div><h1 id="grande"></h1><p id="sotto"></p></div>
+    <button class="pieno" id="ancora">Nuova partita</button>
+  </section>
+
+  <section data-per="intesa" id="intesa"></section>
+
+  <div id="regia"><button data-c="avanti">Avanti</button><button data-c="pausa">Pausa</button><button data-c="salta">Salta manche</button></div>
+  <div id="velo" hidden><h1></h1><p></p><button class="pieno"></button></div>
+</div>
+<script src="telefono.js"></script>
+</body>
+</html>

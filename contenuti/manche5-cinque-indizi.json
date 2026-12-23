@@ -1,0 +1,113 @@
+{
+  "_istruzioni": "Ogni gioco: cinque \"indizi\", dal più difficile al più facile, tutti legati alla \"risposta\". \"spiegazione\" chiarisce i cinque legami. Vedi ISTRUZIONI.md.",
+  "giochi": [
+    {
+      "risposta": "PALLA",
+      "sinonimi": [],
+      "indizi": ["VETRO", "CANNONE", "NEVE", "TENNIS", "CANESTRO"],
+      "spiegazione": "Palla di vetro, di cannone, di neve, da tennis; nel canestro entra la palla."
+    },
+    {
+      "risposta": "CHIAVE",
+      "sinonimi": ["CHIAVI"],
+      "indizi": ["LETTURA", "VOLTA", "INGLESE", "VIOLINO", "SERRATURA"],
+      "spiegazione": "Chiave di lettura, di volta, inglese, di violino; nella serratura gira la chiave."
+    },
+    {
+      "risposta": "LETTO",
+      "sinonimi": ["LETTI"],
+      "indizi": ["FIUME", "CASTELLO", "PIAZZA", "OSPEDALE", "CUSCINO"],
+      "spiegazione": "Il letto del fiume, a castello, a una piazza, d'ospedale; il cuscino sta sul letto."
+    },
+    {
+      "risposta": "CARTA",
+      "sinonimi": [],
+      "indizi": ["FORNO", "IDENTITÀ", "GIOCO", "REGALO", "PENNA"],
+      "spiegazione": "Carta da forno, d'identità, da gioco, da regalo; carta e penna."
+    },
+    {
+      "risposta": "PONTE",
+      "sinonimi": ["PONTI"],
+      "indizi": ["DENTISTA", "VACANZA", "NAVE", "LEVATOIO", "FIUME"],
+      "spiegazione": "Il ponte del dentista, il ponte festivo, il ponte della nave, il ponte levatoio, il ponte sul fiume."
+    },
+    {
+      "risposta": "CORONA",
+      "sinonimi": ["CORONE"],
+      "indizi": ["DENTE", "SVEZIA", "ALLORO", "FIORI", "RE"],
+      "spiegazione": "La corona del dente, la moneta svedese, la corona d'alloro, di fiori e del re."
+    },
+    {
+      "risposta": "CODA",
+      "sinonimi": ["CODE"],
+      "indizi": ["PIANOFORTE", "TRAFFICO", "CAVALLO", "SIRENA", "CANE"],
+      "spiegazione": "Pianoforte a coda, coda nel traffico, coda di cavallo, della sirena e del cane."
+    },
+    {
+      "risposta": "LUCE",
+      "sinonimi": ["LUCI"],
+      "indizi": ["ANNO", "BOLLETTA", "VELOCITÀ", "SOLE", "INTERRUTTORE"],
+      "spiegazione": "Anno luce, bolletta della luce, velocità della luce, luce del sole; l'interruttore accende la luce."
+    },
+    {
+      "risposta": "PUNTO",
+      "sinonimi": ["PUNTI"],
+      "indizi": ["CROCE", "VISTA", "MAGLIA", "INTERROGATIVO", "VIRGOLA"],
+      "spiegazione": "Punto croce, punto di vista, punto a maglia, punto interrogativo, punto e virgola."
+    },
+    {
+      "risposta": "CAMPO",
+      "sinonimi": ["CAMPI"],
+      "indizi": ["MAGNETICO", "BATTAGLIA", "CELLULARE", "GRANO", "CALCIO"],
+      "spiegazione": "Campo magnetico, di battaglia, del cellulare (non c'è campo!), di grano, di calcio."
+    },
+    {
+      "risposta": "FOGLIO",
+      "sinonimi": ["FOGLI"],
+      "indizi": ["CALCOLO", "ROSA", "BIANCO", "QUADERNO", "CARTA"],
+      "spiegazione": "Foglio di calcolo, foglio rosa, foglio bianco, di quaderno, di carta."
+    },
+    {
+      "risposta": "LINGUA",
+      "sinonimi": ["LINGUE"],
+      "indizi": ["TERRA", "GATTO", "MADRE", "STRANIERA", "BOCCA"],
+      "spiegazione": "Lingua di terra, lingue di gatto, madrelingua, lingua straniera; la lingua sta in bocca."
+    },
+    {
+      "risposta": "OCCHIO",
+      "sinonimi": ["OCCHI"],
+      "indizi": ["CICLONE", "BUE", "LINCE", "LACRIMA", "PALPEBRA"],
+      "spiegazione": "Occhio del ciclone, uovo all'occhio di bue, occhio di lince; dall'occhio scende la lacrima e la palpebra lo copre."
+    },
+    {
+      "risposta": "TAVOLA",
+      "sinonimi": ["TAVOLE"],
+      "indizi": ["PERIODICA", "SURF", "CALDA", "ROTONDA", "TOVAGLIA"],
+      "spiegazione": "Tavola periodica, tavola da surf, tavola calda, tavola rotonda; la tovaglia copre la tavola."
+    },
+    {
+      "risposta": "FILO",
+      "sinonimi": ["FILI"],
+      "indizi": ["ERBA", "ARIANNA", "INTERDENTALE", "FERRO", "AGO"],
+      "spiegazione": "Filo d'erba, filo di Arianna, filo interdentale, filo di ferro, ago e filo."
+    },
+    {
+      "risposta": "TEMPO",
+      "sinonimi": ["TEMPI"],
+      "indizi": ["VERBO", "LIBERO", "MACCHINA", "PREVISIONI", "OROLOGIO"],
+      "spiegazione": "I tempi del verbo, il tempo libero, la macchina del tempo, le previsioni del tempo; l'orologio misura il tempo."
+    },
+    {
+      "risposta": "ACQUA",
+      "sinonimi": [],
+      "indizi": ["OSSIGENATA", "SANTA", "MINERALE", "FONTANA", "SETE"],
+      "spiegazione": "Acqua ossigenata, santa, minerale, di fontana; l'acqua toglie la sete."
+    },
+    {
+      "risposta": "CUORE",
+      "sinonimi": ["CUORI"],
+      "indizi": ["CARCIOFO", "LEONE", "CARDIOLOGO", "SAN VALENTINO", "BATTITO"],
+      "spiegazione": "Il cuore del carciofo, un cuor di leone; il cardiologo cura il cuore, simbolo di San Valentino; il battito del cuore."
+    }
+  ]
+}

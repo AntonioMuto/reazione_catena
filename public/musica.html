@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reazione, canzoni</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css">
+<style>
+body { background: var(--notte); color: var(--bianco); font: 400 18px/1.45 var(--frasi); padding: 28px 20px 60px; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { font: 800 44px/1 var(--parole); margin-bottom: 14px; } h2 { font: 800 28px/1.1 var(--parole); margin: 40px 0 12px; }
+label { display: block; margin-top: 16px; color: var(--lilla); }
+input, select { width: 100%; margin-top: 5px; padding: 12px 14px; background: var(--fondo); border: 2px solid var(--spento); border-radius: 10px; color: var(--bianco); }
+button { margin-top: 20px; padding: 14px 26px; border: 0; border-radius: 30px; background: var(--luce); color: var(--inchiostro); font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .5; } input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--bianco); outline-offset: 2px; }
+.riga { display: flex; } .riga input + input { margin-left: 10px; flex: 2; } .riga input { flex: 1; min-width: 0; }
+#esito { margin-top: 20px; white-space: pre-line; font-weight: 700; } .male { color: var(--sbagliata); } .bene { color: var(--giusta); }
+li { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--spento); display: flex; justify-content: space-between; align-items: center; }
+li button { margin: 0 0 0 12px; padding: 8px 16px; background: none; border: 2px solid var(--spento); color: var(--bianco); } small { display: block; color: var(--lilla); }
+</style>
+</head>
+<body>
+<main>
+<h1>Canzoni</h1>
+<form id="entra">
+  <p>Scrivi il codice che trovi sulla TV, in Impostazioni.</p>
+  <label>Codice<input id="codice" inputmode="numeric" maxlength="6" autocomplete="off" required></label>
+  <button>Entra</button>
+</form>
+<div id="dentro" hidden>
+  <p>Una canzone è fatta di 7 file, da 01.mp3 a 07.mp3. Si sentono al massimo i primi 45 secondi di ciascuno.</p>
+  <form id="nuova">
+    <label>File della canzone (selezionali tutti insieme; se c'è info.json, compila il resto)
+      <input id="file" type="file" multiple accept=".mp3,.json,audio/mpeg,application/json" required></label>
+    <label>Titolo<input id="titolo" required></label>
+    <label>Artista<input id="artista" required></label>
+    <label>Altre risposte accettate, separate da punto e virgola<input id="risposte"></label>
+    <label>Come si ascoltano i file
+      <select id="modalita"><option value="sequenza">In sequenza: ogni parola aggiunge il pezzo seguente</option><option value="sovrapposti">Sovrapposti: ogni parola aggiunge uno strumento</option></select></label>
+    <h2>Le 7 parole del filo</h2>
+    <p>Ogni parola è legata a quella prima. In TV si vedono la prima, l'ultima e le iniziali.</p>
+    <div id="catena"></div>
+    <button id="carica">Carica la canzone</button>
+  </form>
+</div>
+<div id="esito" role="status"></div>
+<div id="lista" hidden><h2>Già caricate</h2><ul id="elenco"></ul></div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, codice = '', sinonimi = [];
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function esito(t, bene) { $('esito').textContent = t; $('esito').className = bene ? 'bene' : 'male'; }
+  function api(metodo, strada, corpo) {
+    return fetch('/api/musica/' + strada, { method: metodo, headers: { 'X-Codice': codice }, body: corpo }).then(function (r) {
+      return r.json().then(function (d) { if (!r.ok) throw new Error(d.errore || (d.errori || []).join('\n') || 'Errore ' + r.status); return d; });
+    });
+  }
+  for (var i = 0; i < 7; i++) $('catena').insertAdjacentHTML('beforeend', '<div class="riga"><input class="p" required aria-label="Parola ' + (i + 1) + '" placeholder="Parola ' + (i + 1) + '"><input class="s" aria-label="Spiegazione ' + (i + 1) + '" placeholder="' + (i ? 'Perché è legata alla precedente' : 'La prima non serve spiegarla') + '"' + (i ? '' : ' disabled') + '></div>');
+  var P = document.querySelectorAll('.p'), Sp = document.querySelectorAll('.s');
+
+  function elenco() {
+    return api('GET', 'elenco').then(function (d) {
+      $('elenco').innerHTML = d.canzoni.map(function (c) { return '<li><span>' + esc(c.titolo) + ', ' + esc(c.artista) + '<small>' + esc([c.modalita].concat(c.avvisi).join('; ')) + '</small></span>' + (c.eliminabile ? '<button data-id="' + c.id + '">Elimina</button>' : '') + '</li>'; }).join('') +
+        d.problemi.map(function (p) { return '<li><span class="male">' + esc(p.nome) + '<small>' + esc(p.errori.join('; ')) + '</small></span></li>'; }).join('') || '<li>Ancora nessuna canzone.</li>';
+      [].forEach.call($('elenco').querySelectorAll('button'), function (b) { b.onclick = function () { if (confirm('Eliminare questa canzone?')) api('POST', 'elimina?id=' + b.getAttribute('data-id')).then(elenco, function (e) { esito(e.message); }); }; });
+      $('lista').hidden = false;
+    });
+  }
+  $('entra').onsubmit = function (e) {
+    e.preventDefault(); codice = $('codice').value.trim();
+    elenco().then(function () { $('entra').hidden = true; $('dentro').hidden = false; esito('', true); }).catch(function (x) { esito(x.message); });
+  };
+  $('file').onchange = function () {
+    sinonimi = [];
+    var info = [].filter.call($('file').files, function (f) { return f.name === 'info.json'; })[0];
+    if (!info) return;
+    var l = new FileReader();
+    l.onload = function () {
+      try {
+        var d = JSON.parse(String(l.result).replace(/^\uFEFF/, ''));
+        $('titolo').value = d.titolo || ''; $('artista').value = d.artista || ''; $('risposte').value = (d.risposteAccettate || []).join('; ');
+        if (d.modalita) $('modalita').value = d.modalita;
+        (d.catena || []).slice(0, 7).forEach(function (x, i) { P[i].value = x.parola || (typeof x === 'string' ? x : ''); Sp[i].value = i && x.spiegazione || ''; sinonimi[i] = x.sinonimi || []; });
+        esito('Ho letto info.json: controlla i dati e carica.', true);
+      } catch (x) { esito('info.json ha un errore di scrittura: controlla virgole e virgolette, oppure compila i campi a mano.'); }
+    };
+    l.readAsText(info);
+  };
+  $('nuova').onsubmit = function (e) {
+    e.preventDefault();
+    var file = [].filter.call($('file').files, function (f) { return /^0[1-7]\.mp3$/i.test(f.name); });
+    if (file.length !== 7) { esito('Servono 7 file chiamati 01.mp3, 02.mp3 … 07.mp3: ne ho trovati ' + file.length + '.'); return; }
+    var info = { titolo: $('titolo').value.trim(), artista: $('artista').value.trim(), risposteAccettate: $('risposte').value.split(';').map(function (x) { return x.trim(); }).filter(Boolean), modalita: $('modalita').value,
+      catena: [].map.call(P, function (p, i) { return { parola: p.value.trim(), sinonimi: sinonimi[i] || [], spiegazione: Sp[i].value.trim() }; }) };
+    $('carica').disabled = true;
+    api('POST', 'inizia').then(function (r) {
+      var c = Promise.resolve();
+      file.forEach(function (f, i) { c = c.then(function () { esito('Carico ' + (i + 1) + ' di 7…', true); return api('POST', 'file?id=' + r.id + '&nome=' + f.name.toLowerCase(), f); }); });
+      return c.then(function () { return api('POST', 'file?id=' + r.id + '&nome=info.json', JSON.stringify(info)); }).then(function () { return api('POST', 'fine?id=' + r.id); });
+    }).then(function (r) {
+      $('nuova').reset(); sinonimi = [];
+      esito('Canzone caricata: è già pronta per la prossima partita.' + (r.avvisi.length ? '\nNota: ' + r.avvisi.join('; ') + '.' : ''), true);
+      return elenco();
+    }).catch(function (x) { esito('Non caricata.\n' + x.message); }).then(function () { $('carica').disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>

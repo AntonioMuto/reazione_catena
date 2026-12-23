@@ -1,0 +1,15 @@
+{
+  "titolo": "Titolo della canzone",
+  "artista": "Nome dell'artista",
+  "risposteAccettate": ["Titolo breve", "Titolo senza la parentesi"],
+  "modalita": "sequenza",
+  "catena": [
+    { "parola": "SOLE" },
+    { "parola": "LUNA", "sinonimi": [], "spiegazione": "Il Sole illumina il giorno, la Luna la notte." },
+    { "parola": "MIELE", "sinonimi": [], "spiegazione": "La luna di miele è il viaggio degli sposi." },
+    { "parola": "APE", "sinonimi": ["API"], "spiegazione": "Il miele lo producono le api." },
+    { "parola": "REGINA", "sinonimi": [], "spiegazione": "In ogni alveare c'è un'ape regina." },
+    { "parola": "SCACCHI", "sinonimi": ["SCACCO"], "spiegazione": "La regina è il pezzo più potente degli scacchi." },
+    { "parola": "TORRE", "sinonimi": [], "spiegazione": "La torre è un altro pezzo degli scacchi." }
+  ]
+}

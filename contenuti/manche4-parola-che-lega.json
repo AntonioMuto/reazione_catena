@@ -1,0 +1,161 @@
+{
+  "_istruzioni": "Catene da 8 parole. Ogni parola è legata a quella prima; \"spiegazione\" racconta il legame. La prima parola è sempre visibile. I sinonimi devono avere la stessa iniziale. Vedi ISTRUZIONI.md.",
+  "catene": [
+    {
+      "id": "caffe-pausa",
+      "catena": [
+        { "parola": "CAFFÈ" },
+        { "parola": "LATTE", "sinonimi": [], "spiegazione": "Caffè e latte insieme fanno il caffellatte." },
+        { "parola": "MUCCA", "sinonimi": ["MUCCHE"], "spiegazione": "Il latte lo dà la mucca." },
+        { "parola": "PRATO", "sinonimi": ["PRATI"], "spiegazione": "La mucca pascola nel prato." },
+        { "parola": "PICNIC", "sinonimi": [], "spiegazione": "Sul prato si stende la coperta del picnic." },
+        { "parola": "CESTINO", "sinonimi": ["CESTO","CESTA"], "spiegazione": "Il picnic si porta nel cestino." },
+        { "parola": "MERENDA", "sinonimi": [], "spiegazione": "Nel cestino i bambini tengono la merenda." },
+        { "parola": "PAUSA", "sinonimi": [], "spiegazione": "La merenda è la pausa del pomeriggio." }
+      ]
+    },
+    {
+      "id": "mare-mouse",
+      "catena": [
+        { "parola": "MARE" },
+        { "parola": "STELLA", "sinonimi": ["STELLE"], "spiegazione": "La stella marina vive nel mare." },
+        { "parola": "CADENTE", "sinonimi": ["CADENTI"], "spiegazione": "La stella cadente attraversa il cielo d'agosto." },
+        { "parola": "DESIDERIO", "sinonimi": ["DESIDERI"], "spiegazione": "Quando si vede una stella cadente si esprime un desiderio." },
+        { "parola": "LAMPADA", "sinonimi": [], "spiegazione": "Il genio della lampada esaudisce i desideri." },
+        { "parola": "SCRIVANIA", "sinonimi": [], "spiegazione": "Sulla scrivania c'è una lampada." },
+        { "parola": "COMPUTER", "sinonimi": [], "spiegazione": "Sulla scrivania si appoggia il computer." },
+        { "parola": "MOUSE", "sinonimi": [], "spiegazione": "Il mouse muove la freccia del computer." }
+      ]
+    },
+    {
+      "id": "treno-ombra",
+      "catena": [
+        { "parola": "TRENO" },
+        { "parola": "BINARIO", "sinonimi": ["BINARI"], "spiegazione": "Il treno corre sul binario." },
+        { "parola": "STAZIONE", "sinonimi": [], "spiegazione": "Alla stazione si aspetta davanti al binario." },
+        { "parola": "VALIGIA", "sinonimi": ["VALIGIE"], "spiegazione": "In stazione si arriva con la valigia." },
+        { "parola": "VACANZA", "sinonimi": ["VACANZE"], "spiegazione": "La valigia si prepara per la vacanza." },
+        { "parola": "SPIAGGIA", "sinonimi": [], "spiegazione": "Una vacanza al mare si passa in spiaggia." },
+        { "parola": "OMBRELLONE", "sinonimi": ["OMBRELLONI"], "spiegazione": "In spiaggia si pianta l'ombrellone." },
+        { "parola": "OMBRA", "sinonimi": [], "spiegazione": "L'ombrellone serve a fare ombra." }
+      ]
+    },
+    {
+      "id": "libro-porta",
+      "catena": [
+        { "parola": "LIBRO" },
+        { "parola": "PAGINA", "sinonimi": ["PAGINE"], "spiegazione": "Il libro è fatto di pagine." },
+        { "parola": "NUMERO", "sinonimi": ["NUMERI"], "spiegazione": "In fondo a ogni pagina c'è il numero." },
+        { "parola": "TELEFONO", "sinonimi": [], "spiegazione": "Per chiamare qualcuno serve il suo numero di telefono." },
+        { "parola": "CHIAMATA", "sinonimi": ["CHIAMATE"], "spiegazione": "Con il telefono si fa una chiamata." },
+        { "parola": "EMERGENZA", "sinonimi": ["EMERGENZE"], "spiegazione": "Il 112 è il numero per una chiamata di emergenza." },
+        { "parola": "USCITA", "sinonimi": [], "spiegazione": "L'uscita di emergenza è segnalata in verde." },
+        { "parola": "PORTA", "sinonimi": [], "spiegazione": "Si esce passando dalla porta." }
+      ]
+    },
+    {
+      "id": "castello-padella",
+      "catena": [
+        { "parola": "CASTELLO" },
+        { "parola": "PRINCIPESSA", "sinonimi": [], "spiegazione": "Nelle fiabe la principessa vive nel castello." },
+        { "parola": "ROSPO", "sinonimi": ["RANA","RANOCCHIO"], "spiegazione": "Nelle fiabe la principessa bacia il rospo." },
+        { "parola": "STAGNO", "sinonimi": [], "spiegazione": "Il rospo vive vicino allo stagno." },
+        { "parola": "ANATRA", "sinonimi": ["ANATRE"], "spiegazione": "Nello stagno nuota l'anatra." },
+        { "parola": "UOVO", "sinonimi": ["UOVA"], "spiegazione": "L'anatra depone le uova." },
+        { "parola": "FRITTATA", "sinonimi": [], "spiegazione": "Con le uova si fa la frittata." },
+        { "parola": "PADELLA", "sinonimi": [], "spiegazione": "La frittata si cuoce in padella." }
+      ]
+    },
+    {
+      "id": "calcio-torta",
+      "catena": [
+        { "parola": "CALCIO" },
+        { "parola": "PORTIERE", "sinonimi": [], "spiegazione": "Nel calcio il portiere difende la porta." },
+        { "parola": "GUANTO", "sinonimi": ["GUANTI"], "spiegazione": "Il portiere indossa i guanti." },
+        { "parola": "PUGILE", "sinonimi": ["PUGILATO"], "spiegazione": "Anche il pugile combatte con i guanti." },
+        { "parola": "RING", "sinonimi": [], "spiegazione": "Il pugile sale sul ring." },
+        { "parola": "ANELLO", "sinonimi": [], "spiegazione": "In inglese \"ring\" significa anello." },
+        { "parola": "MATRIMONIO", "sinonimi": [], "spiegazione": "Nel matrimonio gli sposi si scambiano gli anelli." },
+        { "parola": "TORTA", "sinonimi": [], "spiegazione": "Il matrimonio finisce con il taglio della torta." }
+      ]
+    },
+    {
+      "id": "pioggia-disco",
+      "catena": [
+        { "parola": "PIOGGIA" },
+        { "parola": "ARCOBALENO", "sinonimi": [], "spiegazione": "Dopo la pioggia spunta l'arcobaleno." },
+        { "parola": "COLORE", "sinonimi": ["COLORI"], "spiegazione": "L'arcobaleno è fatto di colori." },
+        { "parola": "MATITA", "sinonimi": ["MATITE"], "spiegazione": "Con una matita si dà colore al disegno." },
+        { "parola": "GOMMA", "sinonimi": [], "spiegazione": "La gomma cancella la matita." },
+        { "parola": "AUTOMOBILE", "sinonimi": ["AUTO"], "spiegazione": "L'automobile viaggia su quattro gomme." },
+        { "parola": "VOLANTE", "sinonimi": [], "spiegazione": "L'automobile si guida con il volante." },
+        { "parola": "DISCO", "sinonimi": [], "spiegazione": "Il disco volante è la navicella dei marziani." }
+      ]
+    },
+    {
+      "id": "natale-parrucchiere",
+      "catena": [
+        { "parola": "NATALE" },
+        { "parola": "ALBERO", "sinonimi": ["ALBERI"], "spiegazione": "A Natale si addobba l'albero." },
+        { "parola": "FOGLIA", "sinonimi": ["FOGLIE"], "spiegazione": "L'albero è pieno di foglie." },
+        { "parola": "AUTUNNO", "sinonimi": [], "spiegazione": "In autunno le foglie cadono." },
+        { "parola": "CASTAGNA", "sinonimi": ["CASTAGNE"], "spiegazione": "La castagna è il frutto dell'autunno." },
+        { "parola": "RICCIO", "sinonimi": ["RICCI"], "spiegazione": "La castagna nasce dentro il riccio." },
+        { "parola": "CAPELLO", "sinonimi": ["CAPELLI"], "spiegazione": "Un capello può essere liscio o riccio." },
+        { "parola": "PARRUCCHIERE", "sinonimi": ["PARRUCCHIERA"], "spiegazione": "I capelli li taglia il parrucchiere." }
+      ]
+    },
+    {
+      "id": "teatro-coltello",
+      "catena": [
+        { "parola": "TEATRO" },
+        { "parola": "SIPARIO", "sinonimi": [], "spiegazione": "A teatro lo spettacolo inizia quando si apre il sipario." },
+        { "parola": "ROSSO", "sinonimi": [], "spiegazione": "Il sipario, di solito, è di velluto rosso." },
+        { "parola": "POMODORO", "sinonimi": ["POMODORI"], "spiegazione": "Il pomodoro maturo è rosso." },
+        { "parola": "SUGO", "sinonimi": [], "spiegazione": "Con il pomodoro si prepara il sugo." },
+        { "parola": "SPAGHETTI", "sinonimi": ["SPAGHETTO"], "spiegazione": "Gli spaghetti si condiscono con il sugo." },
+        { "parola": "FORCHETTA", "sinonimi": [], "spiegazione": "Gli spaghetti si arrotolano con la forchetta." },
+        { "parola": "COLTELLO", "sinonimi": ["COLTELLI"], "spiegazione": "A tavola la forchetta fa coppia con il coltello." }
+      ]
+    },
+    {
+      "id": "elefante-dondolo",
+      "catena": [
+        { "parola": "ELEFANTE" },
+        { "parola": "PROBOSCIDE", "sinonimi": [], "spiegazione": "L'elefante si riconosce dalla proboscide." },
+        { "parola": "NASO", "sinonimi": [], "spiegazione": "La proboscide è il naso lunghissimo dell'elefante." },
+        { "parola": "PINOCCHIO", "sinonimi": [], "spiegazione": "A Pinocchio cresce il naso." },
+        { "parola": "BUGIA", "sinonimi": ["BUGIE"], "spiegazione": "Il naso di Pinocchio si allunga a ogni bugia." },
+        { "parola": "GAMBA", "sinonimi": ["GAMBE"], "spiegazione": "Il proverbio dice che le bugie hanno le gambe corte." },
+        { "parola": "SEDIA", "sinonimi": ["SEDIE"], "spiegazione": "Anche la sedia ha le gambe: quattro." },
+        { "parola": "DONDOLO", "sinonimi": [], "spiegazione": "Sulla sedia a dondolo ci si culla." }
+      ]
+    },
+    {
+      "id": "montagna-parcheggio",
+      "catena": [
+        { "parola": "MONTAGNA" },
+        { "parola": "BAITA", "sinonimi": [], "spiegazione": "La baita è la casa di montagna." },
+        { "parola": "CAMINO", "sinonimi": ["CAMINETTO"], "spiegazione": "Nella baita ci si scalda davanti al camino." },
+        { "parola": "FUMO", "sinonimi": [], "spiegazione": "Dal camino esce il fumo." },
+        { "parola": "SEGNALE", "sinonimi": ["SEGNALI"], "spiegazione": "Con il fumo si mandavano segnali a distanza." },
+        { "parola": "DIVIETO", "sinonimi": ["DIVIETI"], "spiegazione": "Un segnale rosso e tondo indica un divieto." },
+        { "parola": "SOSTA", "sinonimi": [], "spiegazione": "Il cartello vieta la sosta: divieto di sosta." },
+        { "parola": "PARCHEGGIO", "sinonimi": ["PARCHEGGI"], "spiegazione": "Per la sosta dell'auto si cerca un parcheggio." }
+      ]
+    },
+    {
+      "id": "medico-farmacia",
+      "catena": [
+        { "parola": "MEDICO" },
+        { "parola": "RICETTA", "sinonimi": ["RICETTE"], "spiegazione": "Il medico scrive la ricetta." },
+        { "parola": "CUCINA", "sinonimi": [], "spiegazione": "In cucina si segue un'altra ricetta: quella dei piatti." },
+        { "parola": "CUOCO", "sinonimi": ["CUOCA","CUOCHI"], "spiegazione": "Il cuoco lavora in cucina." },
+        { "parola": "CAPPELLO", "sinonimi": [], "spiegazione": "Il cuoco porta un alto cappello bianco." },
+        { "parola": "TESTA", "sinonimi": [], "spiegazione": "Il cappello si mette in testa." },
+        { "parola": "CROCE", "sinonimi": [], "spiegazione": "Con la monetina si sceglie: testa o croce." },
+        { "parola": "FARMACIA", "sinonimi": [], "spiegazione": "La croce verde segnala la farmacia." }
+      ]
+    }
+  ]
+}
