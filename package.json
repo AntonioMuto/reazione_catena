@@ -1,7 +1,7 @@
 {
-  "name": "reazione",
+  "name": "intesa",
   "version": "1.0.0",
-  "description": "Reazione: party game da salotto sulle associazioni di parole",
+  "description": "Intesa: sfida di parole a squadre, con TV e telefoni",
   "private": true,
   "main": "server.js",
   "engines": { "node": ">=18" },

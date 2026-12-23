@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
-<title>Reazione, tabellone</title>
+<title>Intesa, tabellone</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="tv.css">
@@ -11,19 +11,15 @@
 <body>
 <div id="palco">
   <svg id="fili" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
-  <header id="testata">
-    <div class="squadra" id="sq0"><div class="nome"></div><div class="euro"></div></div>
-    <div id="tempo" aria-live="off"></div>
-    <div class="squadra" id="sq1"><div class="nome"></div><div class="euro"></div></div>
-    <div id="miccia"><div id="brucia"><i></i></div></div>
-  </header>
   <main id="scena"></main>
-  <div id="avviso" role="status"><div id="avvisoTesto"></div><div id="spiega"></div></div>
-  <canvas id="festa" width="960" height="540" hidden></canvas>
+  <div id="classifica" hidden></div>
+  <div id="miccia" hidden><div id="brucia"></div></div>
+  <div id="avviso" role="status"><div id="avvisoTesto"></div></div>
   <div id="velo" hidden><div id="veloTitolo"></div><div id="veloTesto"></div></div>
   <div id="menu" hidden></div>
   <div id="audio" hidden>Premi OK per attivare l'audio</div>
 </div>
+<script src="qr.js"></script>
 <script src="suoni.js"></script>
 <script src="tv.js"></script>
 </body>

@@ -1,5 +1,6 @@
 'use strict';
 // Codice QR (modo byte, correzione L, versioni 1-5): basta per un indirizzo di casa.
+var QR = (function () {
 const DATI = [0, 19, 34, 55, 80, 108];
 const CORR = [0, 7, 10, 15, 20, 26];
 
@@ -30,7 +31,7 @@ const MASCHERE = [
 ];
 
 function matrice(testo) {
-  const byte = [...Buffer.from(testo, 'utf8')];
+  const byte = testo.split('').map((c) => c.charCodeAt(0)); // gli indirizzi sono solo ASCII
   let v = 1;
   while (v <= 5 && byte.length + 2 > DATI[v]) v++;
   if (v > 5) throw new Error('Indirizzo troppo lungo per il codice QR');
@@ -98,13 +99,14 @@ function matrice(testo) {
   return migliore.m;
 }
 
-function svg(testo) {
-  const m = matrice(testo);
-  const n = m.length + 8;
-  let d = '';
-  m.forEach((riga, r) => riga.forEach((x, c) => { if (x) d += `M${c + 4} ${r + 4}h1v1h-1z`; }));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">` +
-    `<rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#120E26"/></svg>`;
-}
-
-module.exports = { matrice, svg };
+return {
+  matrice: matrice,
+  svg: function (testo) {
+    const m = matrice(testo), n = m.length + 8;
+    let d = '';
+    m.forEach((riga, r) => riga.forEach((x, c) => { if (x) d += `M${c + 4} ${r + 4}h1v1h-1z`; }));
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="Codice QR per collegare i telefoni"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#120E26"/></svg>`;
+  },
+};
+})();
+if (typeof module !== 'undefined') module.exports = QR;

@@ -19,7 +19,7 @@ async function finche(cond, cosa, ms) {
   }
 }
 
-const nuovoServer = (o) => avvia(Object.assign({ porta: 0, dati: cartellaTemporanea(), musicaAssets: cartellaTemporanea(), velocita: 40 }, o));
+const nuovoServer = (o) => avvia(Object.assign({ porta: 0, dati: cartellaTemporanea(), velocita: 40 }, o));
 
 async function apri(porta, primo) {
   const presa = await collega(porta);
@@ -38,21 +38,16 @@ async function apri(porta, primo) {
   return d;
 }
 
+// squadra: posizione (0, 1, 2…; se non esiste la crea), 'tutte' o 'conduttore'.
 const telefono = async (s, squadra, id) => {
   const d = await apri(s.porta, { t: 'entra', id });
-  if (squadra !== undefined) {
-    d.invia({ t: 'squadra', squadra });
-    await finche(() => d.stato.io.squadra === squadra, 'scelta squadra');
-  }
+  if (squadra === undefined) return d;
+  const q = d.stato.squadre[squadra];
+  if (typeof squadra === 'number' && !q) d.invia({ t: 'nuova' });
+  else d.invia({ t: 'squadra', squadra: q ? q.id : squadra });
+  await finche(() => d.stato.modo !== 'scegli', 'scelta squadra');
   return d;
 };
 const tv = (s) => apri(s.porta, { t: 'tv' });
 
-// Fotogrammi MP3 di silenzio (MPEG1 Layer III, 128 kb/s, 44,1 kHz).
-function mp3(secondi) {
-  const f = Buffer.alloc(417);
-  f.set([0xff, 0xfb, 0x90, 0x64]);
-  return Buffer.concat(new Array(Math.round(secondi * 44100 / 1152)).fill(f));
-}
-
-module.exports = { nuovoServer, telefono, tv, finche, dormi, mp3, cartellaTemporanea };
+module.exports = { nuovoServer, telefono, tv, finche, dormi };

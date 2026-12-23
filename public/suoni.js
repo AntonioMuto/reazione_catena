@@ -2,17 +2,15 @@
 // Tutti i suoni nascono qui, con la Web Audio API: nessun file registrato.
 var Suoni = (function () {
   var Contesto = window.AudioContext || window.webkitAudioContext;
-  var Fuori = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  var ctx = null, uscita = null, effetti = null, musica = null, volume = 1;
+  var ctx = null, uscita = null, effetti = null, volume = 1;
 
   function avvia() {
     if (!Contesto) return;
     if (!ctx) {
-      ctx = new Contesto();
+      ctx = new Contesto({ latencyHint: 'balanced' });
       uscita = ctx.createDynamicsCompressor();
       uscita.connect(ctx.destination);
       effetti = ctx.createGain(); effetti.connect(uscita);
-      musica = ctx.createGain(); musica.gain.value = 0; musica.connect(uscita);
       effetti.gain.value = volume * 0.5;
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -54,15 +52,8 @@ var Suoni = (function () {
   }
 
   var SUONI = {
-    prenota: function (m) { var b = m.squadra ? 392 : 523; corda(b, 0, 0.35, 0.6, 'sawtooth'); corda(b * 1.5, 0.07, 0.4, 0.5, 'sawtooth'); },
-    tocca: function () { corda(440, 0, 0.25, 0.4); corda(587, 0.12, 0.35, 0.4); },
     lettera: function () { corda(880 + Math.random() * 260, 0, 0.18, 0.28); },
-    indizio: function () { soffio(0, 0.3, 500, 2600, 0.5); corda(659, 0.16, 0.5, 0.35); },
-    giusta: function () { [523, 659, 784, 1175].forEach(function (h, i) { corda(h, i * 0.075, 0.7, 0.5); }); soffio(0.1, 0.6, 1800, 7000, 0.25); },
-    sbagliata: function () { scivola(233, 110, 0, 0.4, 0.5, 'sawtooth'); scivola(220, 98, 0.02, 0.42, 0.4, 'square'); },
-    nessuno: function () { corda(392, 0, 0.5, 0.4); corda(330, 0.16, 0.5, 0.4); corda(262, 0.32, 0.9, 0.4); },
     regole: function () { soffio(0, 0.7, 250, 3800, 0.7); [294, 440, 587, 740].forEach(function (h, i) { corda(h, 0.3 + i * 0.1, 1.2, 0.4); }); },
-    riepilogo: function () { soffio(0, 0.5, 3000, 500, 0.5); corda(587, 0.2, 0.8, 0.35); corda(880, 0.32, 1, 0.35); },
     preparazione: function () { corda(196, 0, 1.4, 0.6); corda(294, 0.25, 1.4, 0.5); corda(349, 0.5, 1.8, 0.45); },
     via: function () { [0, 1, 2].forEach(function (i) { corda(440, i, 0.2, 0.5); }); corda(880, 3, 0.8, 0.6); },
     stop: function () { corda(988, 0, 0.5, 0.7, 'square'); scivola(988, 494, 0, 0.2, 0.3); },
@@ -83,82 +74,9 @@ var Suoni = (function () {
   };
   function suona(nome, m) { if (attivo() && volume && SUONI[nome]) SUONI[nome](m || {}); }
 
-  // ───────────── canzoni ─────────────
-  // Per la memoria della TV: un solo brano caricato, mono a 32 kHz, 45 secondi al massimo
-  // (circa 6 MB per file), decodificando un file alla volta.
-  var brano = null;
-  function decodifica(dati) {
-    return new Promise(function (ok, no) { new Fuori(1, 1, 32000).decodeAudioData(dati, ok, no); }).then(function (b) {
-      var n = Math.min(b.length, 45 * b.sampleRate), canali = b.numberOfChannels;
-      if (canali === 1 && n === b.length) return b;
-      var r = ctx.createBuffer(1, n, b.sampleRate), d = r.getChannelData(0);
-      for (var c = 0; c < canali; c++) { var x = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] += x[i] / canali; }
-      return r;
-    });
-  }
-  function spegni() {
-    if (!brano) return;
-    brano.finito = true;
-    brano.sorgenti.forEach(function (s) { s.onended = null; try { s.stop(); } catch (e) { /* già ferma */ } s.disconnect(); });
-    brano.pezzi = []; brano = null;
-  }
-  // m = {id, modalita, accese:[1,7], titolo} oppure null; livello da 0 a 1.
-  function canzone(m, livello) {
-    if (!attivo()) return;
-    if (!m) { spegni(); return; }
-    if (!brano || brano.id !== m.id) {
-      spegni();
-      brano = { id: m.id, pezzi: [], sorgenti: [], livelli: [], accese: [], titolo: false };
-      carica(brano, m.modalita);
-    }
-    var nuova = m.accese.filter(function (n) { return brano.accese.indexOf(n) < 0; });
-    var primaVolta = !brano.accese.length;
-    brano.accese = m.accese;
-    musica.gain.setTargetAtTime(volume * livello * 0.8, ctx.currentTime, 0.08);
-    if (m.modalita === 'sovrapposti') {
-      brano.livelli.forEach(function (g, i) { g.gain.setTargetAtTime(m.accese.indexOf(i + 1) >= 0 ? 0.6 : 0, ctx.currentTime, 0.15); });
-    } else if (m.titolo && !brano.titolo) { brano.titolo = true; suonaPezzo(brano, 1); }
-    else if (!primaVolta && nuova.length) suonaPezzo(brano, nuova[0]);
-  }
-  function carica(b, modalita) {
-    var catena = Promise.resolve();
-    [1, 2, 3, 4, 5, 6, 7].forEach(function (n) {
-      catena = catena.then(function () {
-        if (b.finito) return null;
-        return fetch('brani/' + b.id + '/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); }).then(decodifica).then(function (x) {
-          if (b.finito) return;
-          b.pezzi[n - 1] = x;
-          if (modalita === 'sequenza' && n === 1 && !b.ora) suonaPezzo(b, 1);
-        });
-      });
-    });
-    catena.then(function () {
-      if (b.finito || modalita !== 'sovrapposti') return;
-      var t = ctx.currentTime + 0.1;
-      b.pezzi.forEach(function (x, i) {
-        var s = ctx.createBufferSource(), g = ctx.createGain();
-        s.buffer = x; s.loop = true; g.gain.value = b.accese.indexOf(i + 1) >= 0 ? 0.6 : 0;
-        s.connect(g); g.connect(musica); s.start(t);
-        b.sorgenti.push(s); b.livelli.push(g);
-      });
-    }).catch(function (e) { console.warn('Canzone non riproducibile', e); });
-  }
-  function suonaPezzo(b, n) {
-    if (b.finito) return;
-    b.ora = n;
-    b.sorgenti.forEach(function (s) { s.onended = null; try { s.stop(); } catch (e) { /* già ferma */ } s.disconnect(); });
-    b.sorgenti = [];
-    if (!b.pezzi[n - 1]) { setTimeout(function () { if (b.ora === n) suonaPezzo(b, n); }, 200); return; }
-    var s = ctx.createBufferSource();
-    s.buffer = b.pezzi[n - 1]; s.connect(musica); s.start();
-    s.onended = function () { suonaPezzo(b, b.accese[(b.accese.indexOf(n) + 1) % b.accese.length]); };
-    b.sorgenti = [s];
-  }
-
   return {
-    avvia: avvia, attivo: attivo, suona: suona, canzone: canzone,
-    ferma: function (si) { if (ctx && si && ctx.state === 'running') ctx.suspend(); else if (ctx && !si) ctx.resume(); },
-    volume: function (v) { if (v !== undefined) { volume = v; if (effetti) { effetti.gain.value = v * 0.5; if (!v) musica.gain.value = 0; } } return volume; },
-    diagnosi: function () { return brano ? { pezzi: brano.pezzi.length, ora: brano.ora, secondi: brano.pezzi.map(function (p) { return p.duration; }), canali: brano.pezzi[0] && brano.pezzi[0].numberOfChannels, livelli: brano.livelli.map(function (g) { return g.gain.value; }) } : null; }
+    avvia: avvia, attivo: attivo, suona: suona,
+    ferma: function (si) { if (ctx && si && ctx.state === 'running') ctx.suspend(); else if (ctx && !si && ctx.state === 'suspended') ctx.resume(); },
+    volume: function (v) { if (v !== undefined) { volume = v; if (effetti) effetti.gain.value = v * 0.5; } return volume; }
   };
 })();

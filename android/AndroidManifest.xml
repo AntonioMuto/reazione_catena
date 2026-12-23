@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.reazione.gioco">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.reazione.intesa">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- Il gioco parla solo sulla rete di casa, in http: nessun server esterno. -->
-    <application android:label="Reazione" android:icon="@drawable/icona" android:banner="@drawable/insegna"
-        android:usesCleartextTraffic="true" android:extractNativeLibs="true" android:allowBackup="false"
+    <application android:label="Intesa" android:icon="@drawable/icona" android:banner="@drawable/insegna"
+        android:usesCleartextTraffic="true" android:allowBackup="false"
         android:theme="@style/Tema">
+        <!-- Servizi della WebView inutili sulla rete di casa: meno memoria e nessuna telemetria. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density">
             <intent-filter>

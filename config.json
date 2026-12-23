@@ -1,56 +1,15 @@
 {
-  "_istruzioni": "Tutti i valori del gioco. Dopo una modifica salva e riavvia. Gli importi sono in euro, i tempi in secondi. Se cancelli una voce si usa il valore originale.",
+  "_istruzioni": "Tempi in secondi. Dopo una modifica salva e riavvia (per l'app: ricrea l'APK). Se cancelli una voce si usa il valore originale.",
   "porta": 3000,
-  "secondiRisposta": 10,
-  "lunghezzaMinimaPerErrore": 6,
+  "massimoSquadre": 8,
+  "secondi": 60,
+  "secondiRispostaVoce": 3,
+  "passo": 3,
   "secondiRegole": 20,
-  "secondiRiepilogo": 6,
-  "secondiSoluzione": 4,
-  "secondiPrimaDiPausaPerScollegamento": 4,
-  "manche1": {
-    "parole": 5,
-    "euro": 10000,
-    "secondiPerLettera": 2,
-    "lettereCoperteAllaFine": 1,
-    "secondiFinali": 6
-  },
-  "manche2": {
-    "euroParola": 5000,
-    "euroTitolo": 20000,
-    "secondiPerLettera": 12,
-    "secondiTitolo": 45,
-    "tentativiTitolo": 3,
-    "secondiMassimiBrano": 45,
-    "tolleranzaDurata": 0.15
-  },
-  "manche3": {
-    "misteri": 4,
-    "euro": [40000, 30000, 20000, 10000],
-    "secondiPerIndizio": 12
-  },
-  "manche4": {
-    "catene": 2,
-    "euro": 10000,
-    "secondiRisposta": 15
-  },
-  "manche5": {
-    "giochi": 3,
-    "euro": 50000,
-    "menoPerIndizio": 10000,
-    "secondiPerIndizio": 10,
-    "secondiFinali": 15,
-    "secondiExtraIntesa": 5
-  },
-  "manche6": {
-    "secondi": 60,
-    "euroPerSecondoExtra": 20000,
-    "massimoSecondiExtra": 15,
-    "secondiRispostaVoce": 3,
-    "passo": 3,
-    "secondiPreparazione": 60,
-    "secondiAttesaGiudice": 30,
-    "secondiSpareggio": 20,
-    "passoSpareggio": 1,
-    "massimoSpareggi": 5
-  }
+  "secondiPreparazione": 60,
+  "secondiAttesaGiudice": 30,
+  "secondiSpareggio": 20,
+  "passoSpareggio": 1,
+  "massimoSpareggi": 5,
+  "secondiPrimaDiPausaPerScollegamento": 4
 }

@@ -1,13 +1,13 @@
 'use strict';
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var app = $('app'), campo = $('risposta'), presa = null, S = null, ultimo = 0, chiave = '', inviato = -1, tentativi = 0;
+  var app = $('app'), presa = null, S = null, ultimo = 0, tentativi = 0;
   var memoria = { leggi: function () { try { return localStorage.getItem('reazione-id'); } catch (e) { return null; } }, scrivi: function (v) { try { localStorage.setItem('reazione-id', v); } catch (e) { /* navigazione privata */ } } };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function euro(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
   function vibra(x) { if (navigator.vibrate) navigator.vibrate(x); }
   function manda(m) { if (presa && presa.readyState === 1) presa.send(JSON.stringify(m)); }
+  function ogni(sel, f, dove) { [].forEach.call((dove || document).querySelectorAll(sel), f); }
 
   // Con la tastiera aperta la pagina si accorcia, così niente finisce nascosto.
   function altezza() { var v = window.visualViewport; app.style.height = (v ? v.height : window.innerHeight) + 'px'; app.style.top = (v ? v.offsetTop : 0) + 'px'; window.scrollTo(0, 0); }
@@ -15,87 +15,83 @@
   window.addEventListener('resize', altezza);
   altezza();
 
-  // ───────────── pulsanti fissi ─────────────
-  // "pointerdown" e non "click": sulla prenotazione conta ogni millesimo.
+  // "pointerdown" e non "click": sullo STOP conta ogni millesimo.
   function premi(el, f) {
-    var tocco = window.PointerEvent ? 'pointerdown' : 'touchstart';
-    el.addEventListener(tocco, function (e) { el._ora = Date.now(); f(e); });
+    el.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', function (e) { el._ora = Date.now(); f(e); });
     el.addEventListener('click', function (e) { if (Date.now() - (el._ora || 0) > 700) f(e); });
   }
-  [0, 1].forEach(function (i) {
-    var b = $('p' + i);
-    premi(b, function () { manda({ t: 'prenota', squadra: i, n: S.n }); vibra(40); });
-    // iPhone apre la tastiera solo durante un tocco: la prepariamo subito.
-    b.addEventListener('touchend', function (e) { e.preventDefault(); campo.value = ''; campo.focus(); });
-  });
-  $('scrivi').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!S || S.modo !== 'scrivi' || !campo.value.trim() || inviato === S.n) return;
-    inviato = S.n;
-    manda({ t: 'risposta', n: S.n, testo: campo.value });
-  });
-  $('lascia').onclick = function () { manda({ t: 'lascia', n: S.n }); };
   $('pronti').onclick = function () { manda({ t: 'pronto' }); vibra(30); };
   $('inizia').onclick = function () { manda({ t: 'avvia' }); };
   $('cambia').onclick = function () { manda({ t: 'squadra', squadra: null }); };
-  $('tutti').onclick = function () { manda({ t: 'squadra', squadra: 'entrambe' }); };
+  $('nuova').onclick = $('altra').onclick = function () { manda({ t: 'nuova' }); };
+  $('tutte').onclick = function () { manda({ t: 'squadra', squadra: 'tutte' }); };
   $('conduttore').onclick = function () { manda({ t: 'squadra', squadra: 'conduttore' }); };
   $('ancora').onclick = function () { manda({ t: 'lobby' }); };
-  [].forEach.call(document.querySelectorAll('#regia button'), function (b) { b.onclick = function () { manda({ t: 'comando', cosa: b.getAttribute('data-c') }); }; });
+  ogni('#regia button', function (b) { b.onclick = function () { manda({ t: 'comando', cosa: b.getAttribute('data-c') }); }; });
 
   // ───────────── disegno ─────────────
-  var SEGNI = {
-    attendi: 'M8 50 C 30 20 40 80 62 50 S 84 36 92 50', giusta: 'M14 54 L40 80 L88 22', sbagliata: 'M20 20 L80 80 M80 20 L20 80', finale: 'M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38 Z'
-  };
-  function messaggio(tipo, titolo, sotto) {
-    var k = tipo + titolo;
-    if ($('segno')._k !== k) { $('segno')._k = k; $('segno').innerHTML = '<svg viewBox="0 0 100 100"><path pathLength="1" d="' + SEGNI[tipo] + '"/></svg>'; }
-    $('grande').textContent = titolo;
-    $('sotto').textContent = sotto || '';
+  function scegli() {
+    var el = $('scelte'), h = S.squadre.map(function (q) { return '<button data-id="' + q.id + '" style="background:' + q.colore + '">' + esc(q.nome) + '<small>' + (q.telefoni ? q.telefoni + (q.telefoni === 1 ? ' telefono' : ' telefoni') : 'libera') + '</small></button>'; }).join('');
+    if (el._h !== h) {
+      el._h = h; el.innerHTML = h;
+      el.className = 'riempi' + (S.squadre.length > 3 ? ' tante' : '');
+      ogni('button', function (b) { b.onclick = function () { manda({ t: 'squadra', squadra: +b.getAttribute('data-id') }); }; }, el);
+    }
+    var lobby = S.scena === 'lobby';
+    $('nuova').hidden = !lobby || !S.altre;
+    $('tutte').hidden = !lobby;
+    $('conduttore').hidden = S.conduttore;
   }
 
-  function scegli() {
-    var h = S.squadre.map(function (q) { return '<button style="background:' + q.colore + '">' + esc(q.nome) + '<small>' + (q.telefoni ? q.telefoni + (q.telefoni === 1 ? ' telefono' : ' telefoni') : 'libera') + '</small></button>'; }).join('');
-    if ($('scelte')._h !== h) {
-      $('scelte')._h = h; $('scelte').innerHTML = h;
-      [].forEach.call($('scelte').children, function (b, i) { b.onclick = function () { manda({ t: 'squadra', squadra: i }); }; });
-    }
-    $('conduttore').hidden = S.conduttoreOccupato;
+  function campoNome(el, q) {
+    el.value = q.nome;
+    el.oninput = function () { if (el.value.trim()) manda({ t: 'nome', id: q.id, nome: el.value }); };
+    el.onkeydown = function (e) { if (e.key === 'Enter') el.blur(); };
   }
 
   function lobby() {
-    var mie = S.io.entrambe ? [0, 1] : S.io.conduttore ? [] : [S.io.squadra], k = mie.join();
-    if ($('schede')._k !== k) {
-      $('schede')._k = k;
-      $('schede').innerHTML = mie.map(function (i) {
-        return '<div class="scheda" data-i="' + i + '"><label>Nome della squadra<input maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><div class="colori">' +
-          S.colori.map(function (c) { return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Scegli questo colore"></button>'; }).join('') + '</div></div>';
-      }).join('') || '<h1>Sei il conduttore</h1><p>Dai il via alle manche e nell\'Intesa fai da giudice.</p>';
-      [].forEach.call(document.querySelectorAll('.scheda'), function (s) {
-        var i = +s.getAttribute('data-i'), campoNome = s.querySelector('input');
-        campoNome.value = S.squadre[i].nome;
-        campoNome.oninput = function () { if (campoNome.value.trim()) manda({ t: 'nome', squadra: i, nome: campoNome.value }); };
-        campoNome.onkeydown = function (e) { if (e.key === 'Enter') campoNome.blur(); };
-        [].forEach.call(s.querySelectorAll('button'), function (b) { b.onclick = function () { manda({ t: 'colore', squadra: i, colore: b.getAttribute('data-c') }); }; });
-      });
+    var io = S.io, el = $('schede'), k = io.tutte ? 'tutte' + S.squadre.map(function (q) { return q.id; }).join() : io.conduttore ? 'c' : 's' + S.squadre[io.squadra].id;
+    var ATTR = ' maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"';
+    if (el._k !== k) {
+      el._k = k;
+      if (io.conduttore) el.innerHTML = '<h1>Sei il conduttore</h1><p>Dai il via, puoi mettere in pausa e fai da giudice.</p>';
+      else if (io.tutte) {
+        el.innerHTML = S.squadre.map(function (q) { return '<div class="voce" data-id="' + q.id + '"><button class="tinta" aria-label="Cambia colore"></button><input aria-label="Nome della squadra"' + ATTR + '>' + (S.squadre.length > 2 ? '<button class="via" aria-label="Togli squadra">✕</button>' : '') + '</div>'; }).join('');
+        ogni('.voce', function (v, i) {
+          var id = S.squadre[i].id;
+          campoNome(v.querySelector('input'), S.squadre[i]);
+          // Ogni tocco passa al prossimo colore libero.
+          v.querySelector('.tinta').onclick = function () {
+            var mio = S.squadre.filter(function (q) { return q.id === id; })[0].colore, n = S.colori.length, da = S.colori.indexOf(mio);
+            for (var x = 1; x < n; x++) { var c = S.colori[(da + x) % n]; if (!S.squadre.some(function (q) { return q.colore === c; })) { manda({ t: 'colore', id: id, colore: c }); return; } }
+          };
+          if (v.querySelector('.via')) v.querySelector('.via').onclick = function () { manda({ t: 'togli', id: id }); };
+        }, el);
+      } else {
+        el.innerHTML = '<div class="scheda"><label>Nome della squadra<input' + ATTR + '></label><div class="colori">' + S.colori.map(function (c) { return '<button data-c="' + c + '" style="background:' + c + '" aria-label="Scegli questo colore"></button>'; }).join('') + '</div></div>';
+        campoNome(el.querySelector('input'), S.squadre[io.squadra]);
+        ogni('.colori button', function (b) { b.onclick = function () { manda({ t: 'colore', colore: b.getAttribute('data-c') }); }; }, el);
+      }
     }
-    [].forEach.call(document.querySelectorAll('.scheda'), function (s) {
-      var i = +s.getAttribute('data-i'), c = s.querySelector('input');
-      s.style.setProperty('--k', S.squadre[i].colore);
-      if (document.activeElement !== c) c.value = S.squadre[i].nome;
-      [].forEach.call(s.querySelectorAll('button'), function (b) {
+    ogni('.voce, .scheda', function (v, i) {
+      var q = S.squadre[io.tutte ? i : io.squadra], c = v.querySelector('input');
+      v.style.setProperty('--k', q.colore);
+      if (document.activeElement !== c) c.value = q.nome;
+      ogni('.colori button', function (b) {
         var x = b.getAttribute('data-c');
-        b.className = x === S.squadre[i].colore ? 'mio' : '';
-        b.disabled = x === S.squadre[1 - i].colore;
-      });
-    });
+        b.className = x === q.colore ? 'mio' : '';
+        b.disabled = x !== q.colore && S.squadre.some(function (y) { return y.colore === x; });
+      }, v);
+    }, el);
+    $('altra').hidden = !io.tutte || !S.altre;
     $('inizia').disabled = !S.puoAvviare;
-    var manca = S.squadre.filter(function (q) { return !q.telefoni; })[0];
-    $('lobbyTesto').textContent = S.puoAvviare ? 'Siete tutti collegati.' : 'Manca il telefono della squadra ' + (manca ? manca.nome : '') + '. Se ne avete uno solo, premi Cambia squadra e scegli "Un solo telefono per tutti".';
+    var senza = S.squadre.filter(function (q) { return !q.telefoni; }).map(function (q) { return q.nome; });
+    $('lobbyTesto').textContent = !S.puoAvviare ? 'Serve almeno un\'altra squadra collegata. Avete un telefono solo? Premi Cambia squadra e scegli "Un solo telefono per tutti".' :
+      senza.length ? 'Senza telefono non ' + (senza.length === 1 ? 'gioca ' : 'giocano ') + senza.join(', ') + '.' : 'Siete tutti collegati.';
   }
 
   function intesa() {
-    var I = S.intesa, q = S.squadre[I.squadra].nome, mia = S.io.entrambe || S.io.squadra === I.squadra, h = '';
+    var I = S.intesa, q = S.squadre[I.squadra].nome, mia = I.mia, h = '';
     var parola = function (sotto) { return '<div class="parola">' + esc(I.parola || '') + '<small>' + sotto + '</small></div>'; };
     var frase = function (t, s) { return '<div class="centro riempi"><div><h1>' + esc(t) + '</h1><p>' + esc(s || '') + '</p></div></div>'; };
     var passo = I.passi > 0 && I.inGioco ? '<button class="linea" data-a="passo">Passo (' + I.passi + ')</button>' : '';
@@ -103,10 +99,10 @@
     if (I.fase === 'preparazione') {
       if (!mia) h = frase(I.giudica ? 'Sei il giudice' : 'Tocca a ' + q, I.giudica ? 'Vedrai la parola segreta: non farla vedere a chi indovina. Dopo lo STOP decidi se la risposta è giusta.' : 'Seguite la sfida sulla TV.');
       else {
-        h = frase('Tocca a ' + (S.io.entrambe ? q : 'voi'), S.io.entrambe ? 'Tiene il telefono chi suggerisce. Dopo lo STOP passatelo agli avversari, che giudicano.' :
-          I.indovina ? (I.telefoni > 1 ? 'Questo è il telefono di chi indovina: avrà il pulsante STOP.' : 'Il telefono lo tiene chi indovina. I suggeritori leggono la parola sul telefono degli avversari.') :
+        h = frase('Tocca a ' + (S.io.tutte ? q : 'voi'), S.io.tutte ? 'Tiene il telefono chi suggerisce. Dopo lo STOP passatelo a un\'altra squadra, che giudica.' :
+          I.indovina ? (I.telefoni > 1 ? 'Questo è il telefono di chi indovina: avrà il pulsante STOP.' : 'Il telefono lo tiene chi indovina. I suggeritori leggono la parola sul telefono del giudice.') :
           'Questo telefono mostrerà la parola: lo tiene chi suggerisce.' + (I.haIndovino ? '' : ' Quando chi indovina dice stop, premi STOP per lui.'));
-        if (!S.io.entrambe) h += '<div class="fila"><button class="linea' + (I.indovina ? ' scelto' : '') + '" data-r="indovino">Chi indovina</button><button class="linea' + (I.indovina ? '' : ' scelto') + '" data-r="suggeritore">Chi suggerisce</button></div>';
+        if (!S.io.tutte) h += '<div class="fila"><button class="linea' + (I.indovina ? ' scelto' : '') + '" data-r="indovino">Chi indovina</button><button class="linea' + (I.indovina ? '' : ' scelto') + '" data-r="suggeritore">Chi suggerisce</button></div>';
         h += '<button class="gigante" data-a="pronto">Via</button>';
       }
     } else if (I.fase === 'via') h = frase('Pronti…', I.indovina ? 'Guarda i tuoi compagni, non i loro telefoni.' : '');
@@ -115,10 +111,10 @@
       else if (I.suggerisce) h = parola('Una parola a testa, per fare una domanda.') + (I.stopQui ? '<button class="stop basso" data-a="stop">STOP</button>' : '') + (passo || infrazione ? '<div class="fila">' + passo + infrazione + '</div>' : '');
       else if (I.giudica) h = parola('Vietato dirla, dirne una parte o un derivato.') + '<button class="no" style="flex:none;padding:30px" data-g="infrazione">Infrazione</button>';
       else if (I.scegli) h = frase('Suggerisci anche tu?', 'Se indovini, non premere: vedresti la parola.') + '<button class="pieno" data-r="suggeritore">Suggerisco io</button>';
-      else h = frase('Gioca ' + q, 'Ascoltate bene: la prossima volta tocca a voi.');
+      else h = frase('Gioca ' + q, 'Ascoltate bene: presto tocca a voi.');
     } else if (I.fase === 'stop' || I.fase === 'giudizio') {
-      if (I.giudica) h = parola(I.fase === 'stop' ? 'Ha 3 secondi per rispondere.' : 'Tempo scaduto: decidi tu.') + '<button class="si" data-g="giusta">Giusta</button><button class="no" data-g="sbagliata">Sbagliata</button>' + infrazione;
-      else if (I.indovina) h = frase(I.fase === 'stop' ? 'Rispondi!' : 'Decide il giudice', I.fase === 'stop' ? 'A voce, entro 3 secondi.' : '');
+      if (I.giudica) h = parola(I.fase === 'stop' ? 'La risposta è a voce, in pochi secondi.' : 'Tempo scaduto: decidi tu.') + '<button class="si" data-g="giusta">Giusta</button><button class="no" data-g="sbagliata">Sbagliata</button>' + infrazione;
+      else if (I.indovina) h = frase(I.fase === 'stop' ? 'Rispondi!' : 'Decide il giudice', I.fase === 'stop' ? 'A voce, subito.' : '');
       else h = frase('STOP', 'Ora risponde chi indovina.');
     } else if (I.fase === 'esito') h = frase({ giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Non conta' }[I.esito], '');
     else h = frase('Fine del turno', q + ': ' + I.conta[I.squadra] + (I.conta[I.squadra] === 1 ? ' parola' : ' parole'));
@@ -132,68 +128,51 @@
       var a = b.getAttribute('data-a'), g = b.getAttribute('data-g'), r = b.getAttribute('data-r');
       premi(b, function () {
         vibra(30);
-        manda(a ? { t: a, n: n, squadra: I.squadra } : g ? { t: 'giudizio', valore: g, n: n } : { t: 'ruolo', ruolo: r, squadra: I.squadra });
+        manda(a ? { t: a, n: n } : g ? { t: 'giudizio', valore: g, n: n } : { t: 'ruolo', ruolo: r });
       });
     });
     var p = el.querySelector('.parola');
     if (p && I.parola) p.style.fontSize = Math.min(58, Math.floor((Math.min(window.innerWidth, 560) - 44) / (I.parola.length * 0.72))) + 'px';
   }
 
-  function disegna() {
-    var modo = S.modo, io = S.io, T = S.turno, m = S.messaggio;
-    var sq = io.entrambe ? T.squadra : io.squadra, mia = sq === 0 || sq === 1 ? S.squadre[sq] : null;
-    app.style.setProperty('--c', mia ? mia.colore : 'var(--luce)');
-    $('nome').textContent = mia ? mia.nome : io.conduttore ? 'Conduttore' : 'Reazione';
-    $('soldi').textContent = mia && S.scena !== 'lobby' ? euro(mia.euro) : '';
-    app.setAttribute('data-modo', modo);
-    app.classList.toggle('regia', io.conduttore && S.scena !== 'lobby' && S.scena !== 'finale');
-    [].forEach.call(document.querySelectorAll('[data-per]'), function (s) { s.classList.toggle('vista', s.getAttribute('data-per').split(' ').indexOf(modo) >= 0); });
-    $('ancora').hidden = modo !== 'finale';
+  function finale() {
+    var f = S.finale, q = S.squadre, io = S.io, primo = f.primi.indexOf(io.squadra) >= 0, vinto = primo || io.tutte || io.conduttore, posto = f.classifica.indexOf(io.squadra) + 1;
+    if (!$('segno').firstChild) $('segno').innerHTML = '<svg viewBox="0 0 100 100"><path pathLength="1" d=""/></svg>';
+    $('segno').querySelector('path').setAttribute('d', vinto ? 'M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38 Z' : 'M8 50 C 30 20 40 80 62 50 S 84 36 92 50');
+    $('grande').textContent = primo ? 'Avete vinto!' : (f.primi.length > 1 ? 'Vincono ' : 'Vince ') + f.primi.map(function (i) { return q[i].nome; }).join(' e ');
+    $('sotto').textContent = posto > 0 ? posto + 'º posto, ' + f.conta[io.squadra] + (f.conta[io.squadra] === 1 ? ' parola' : ' parole') : '';
+  }
 
+  function disegna() {
+    var modo = S.modo, io = S.io, I = S.intesa, i = io.tutte && I ? I.squadra : io.squadra, mia = i >= 0 ? S.squadre[i] : null;
+    app.style.setProperty('--c', mia ? mia.colore : 'var(--luce)');
+    $('nome').textContent = mia ? mia.nome : io.conduttore ? 'Conduttore' : 'Intesa';
+    $('punti').textContent = mia && I && I.conta[i] !== null ? I.conta[i] : '';
+    app.setAttribute('data-modo', modo);
+    app.className = (io.conduttore && (modo === 'regole' || modo === 'intesa') ? 'regia ' : '') + (I && I.fase === 'esito' ? I.esito === 'giusta' ? 'si' : 'no' : '');
+    ogni('[data-per]', function (s) { s.classList.toggle('vista', s.getAttribute('data-per') === modo); });
     if (modo === 'scegli') scegli();
     else if (modo === 'lobby') lobby();
     else if (modo === 'regole') {
-      $('regoleNome').textContent = S.nomeManche;
-      $('pronti').textContent = S.pronto ? 'Aspettiamo gli altri' : 'Pronti';
-      $('pronti').style.fontSize = S.pronto ? '26px' : '';
-      $('pronti').disabled = !!S.pronto;
+      var pronta = io.tutte ? S.squadre.every(function (q) { return q.pronta; }) : !!mia && mia.pronta;
+      $('pronti').textContent = pronta ? 'Aspettiamo gli altri' : 'Pronti';
+      $('pronti').style.fontSize = pronta ? '26px' : '';
+      $('pronti').disabled = pronta;
       $('pronti').hidden = io.conduttore;
-    } else if (modo === 'prenota') {
-      [0, 1].forEach(function (i) {
-        var b = $('p' + i);
-        b.hidden = !(io.entrambe || io.squadra === i);
-        b.style.background = S.squadre[i].colore;
-        b.querySelector('span').textContent = io.entrambe ? S.squadre[i].nome : 'Il primo che preme risponde';
-      });
-    } else if (modo === 'scrivi') {
-      $('toccaA').textContent = io.entrambe ? 'Tocca a ' + mia.nome : 'Tocca a voi';
-      $('aiuto').textContent = S.aiuto || '';
-      $('lascia').hidden = !(T.seconda || S.manche === 4);
-    } else if (modo === 'intesa') intesa();
-    else if (modo === 'giusta') messaggio('giusta', 'Risposta giusta', '+' + euro(m.euro));
-    else if (modo === 'sbagliata') messaggio('sbagliata', m.tipo === 'tempo' ? 'Tempo scaduto' : m.tipo === 'lascia' ? 'Passate la mano' : 'Risposta sbagliata', '');
-    else if (modo === 'finale') {
-      var v = S.finale.vincitrice, vinto = v !== null && (io.entrambe || io.conduttore || io.squadra === v);
-      messaggio(v === null || vinto ? 'finale' : 'attendi', v === null ? 'Parità' : io.squadra === v ? 'Avete vinto!' : 'Vince ' + S.squadre[v].nome, S.finale.conta[0] + ' a ' + S.finale.conta[1]);
-    } else messaggio('attendi', 'Attendi', T.fase === 'risposta' ? (T.seconda ? 'Ora prova ' : 'Risponde ') + S.squadre[T.squadra].nome : m && m.tipo === 'giusta' ? S.squadre[m.squadra].nome + ' vince ' + euro(m.euro) : 'Guarda la TV');
+    } else if (modo === 'intesa' && I) intesa();
+    else if (modo === 'finale') finale();
+    if (modo !== 'lobby' && document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
 
-    var k = modo + S.n;
-    if (k !== chiave) {
-      if (modo === 'scrivi') { campo.value = ''; campo.focus(); }
-      else if (modo !== 'lobby' && document.activeElement === campo) campo.blur();
-      chiave = k;
-    }
-    // Miccia
     var t = S.timer, b = $('resta');
     b.style.transition = 'none';
     b.style.transform = 'scaleX(' + (t ? t.restante / t.durata : 0) + ')';
     if (t && !t.fermo) { void b.offsetWidth; b.style.transition = 'transform ' + t.restante + 'ms linear'; b.style.transform = 'scaleX(0)'; }
 
     var p = S.pausa;
-    if (p && S.modo !== 'scegli') {
-      var mio = p.motivo === 'telefono' && !io.entrambe && !io.conduttore && io.squadra !== p.squadra;
+    if (p && modo !== 'scegli') {
+      var aiuto = p.motivo === 'telefono' && !io.tutte && !io.conduttore && io.squadra !== p.squadra;
       velo('Pausa', p.motivo === 'telefono' ? 'Si è scollegato il telefono della squadra ' + S.squadre[p.squadra].nome + '. Riaprite la pagina su quel telefono.' : p.motivo === 'tv' ? 'La TV si è scollegata.' : 'Si riprende dalla TV.',
-        mio ? 'Usa questo telefono per tutti' : io.conduttore ? 'Riprendi' : '', function () { manda(mio ? { t: 'squadra', squadra: 'entrambe' } : { t: 'comando', cosa: 'riprendi' }); });
+        aiuto ? 'Usa questo telefono per tutti' : io.conduttore ? 'Riprendi' : '', function () { manda(aiuto ? { t: 'squadra', squadra: 'tutte' } : { t: 'comando', cosa: 'riprendi' }); });
     } else velo();
   }
 
@@ -209,14 +188,10 @@
   }
 
   function fx(m) {
-    if (!S) return;
-    var mio = S.io.entrambe || S.io.squadra === m.squadra;
-    if (m.nome === 'giusta' && mio) vibra([60, 50, 60, 50, 160]);
-    else if (m.nome === 'sbagliata' && mio) vibra(350);
-    else if (m.nome === 'tocca' && mio) vibra([80, 60, 80]);
-    else if (m.nome === 'stop') vibra(120);
+    if (m.nome === 'stop') vibra(120);
     else if (m.nome === 'parolaGiusta' || m.nome === 'finale') vibra([60, 50, 160]);
     else if (m.nome === 'parolaSbagliata') vibra(300);
+    else if (m.nome === 'preparazione' && S && (S.io.tutte || S.io.squadra === m.squadra)) vibra([80, 60, 80]);
   }
 
   // ───────────── collegamento ─────────────
