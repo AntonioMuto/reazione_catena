@@ -51,6 +51,16 @@ test('STOP simultanei, passo, infrazione e totale mai sotto zero', async () => {
     giu.invia({ t: 'giudizio', n: giu.stato.n, valore: 'sbagliata' });
     await finche(() => t.stato.intesa.fase === 'esito', 'esito');
     assert.equal(t.stato.intesa.conta[0], 0);
+    await finche(() => sug.stato.intesa.fase === 'fermo', 'tempo fermo dopo la risposta');
+    const resta = s.gioco.intesa.restante;
+    await dormi(400); // più di un secondo di gioco
+    assert.equal(sug.stato.intesa.fase, 'fermo');
+    assert.equal(s.gioco.intesa.restante, resta);
+    assert.equal(sug.stato.intesa.parola, null, 'la parola nuova esce solo dopo Play');
+    sug.invia({ t: 'play', n: sug.stato.n - 1 }); // tocco vecchio
+    await dormi(20);
+    assert.equal(sug.stato.intesa.fase, 'fermo');
+    sug.invia({ t: 'play', n: sug.stato.n });
     for (let k = 3; k > 0; k--) {
       await finche(() => sug.stato.intesa.fase === 'corre' && sug.stato.intesa.passi === k, 'passo ' + k);
       sug.invia({ t: 'passo', n: sug.stato.n });
@@ -62,6 +72,9 @@ test('STOP simultanei, passo, infrazione e totale mai sotto zero', async () => {
     assert.equal(s.gioco.n, m, 'il quarto passo non vale');
     giu.invia({ t: 'giudizio', n: m, valore: 'infrazione' });
     await finche(() => t.stato.intesa.esito === 'infrazione', 'infrazione');
+    await finche(() => t.stato.intesa.fase === 'fermo', 'tempo fermo dopo infrazione');
+    t.invia({ t: 'comando', cosa: 'avanti' }); // OK sul telecomando
+    await finche(() => t.stato.intesa.fase === 'corre', 'ripartenza dalla TV');
     [ind, sug, giu, t].forEach((x) => x.presa.chiudi());
   } finally { s.ferma(); }
 });

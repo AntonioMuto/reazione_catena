@@ -117,6 +117,7 @@
       else if (I.indovina) h = frase(I.fase === 'stop' ? 'Rispondi!' : 'Decide il giudice', I.fase === 'stop' ? 'A voce, subito.' : '');
       else h = frase('STOP', 'Ora risponde chi indovina.');
     } else if (I.fase === 'esito') h = frase({ giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Non conta' }[I.esito], '');
+    else if (I.fase === 'fermo') h = frase('Tempo fermo', I.mia || I.giudica ? 'Quando siete pronti, premete Play.' : 'Tra poco si riparte.') + (I.mia || I.giudica ? '<button class="gigante" data-a="play">Play</button>' : '');
     else h = frase('Fine del turno', q + ': ' + I.conta[I.squadra] + (I.conta[I.squadra] === 1 ? ' parola' : ' parole'));
 
     var el = $('intesa'), k = h + S.n;

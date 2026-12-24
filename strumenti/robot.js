@@ -48,6 +48,7 @@ async function gioca({ telefoni, squadre, quante, velocita }) {
         if (!turni.length || turni[turni.length - 1].k !== I.squadra + '.' + s.gioco.spareggi) { turni.push({ k: I.squadra + '.' + s.gioco.spareggi, squadra: I.squadra, spareggio: I.spareggio }); fatte = 0; }
         if (fatte < quante(I.squadra, I.spareggio)) { fatte++; setTimeout(() => x.invia({ t: 'stop', n: v.n }), 5); }
       }
+      if (I.fase === 'fermo' && I.mia) x.invia({ t: 'play', n: v.n });
       if (I.fase === 'stop' && I.giudica) x.invia({ t: 'giudizio', n: v.n, valore: 'giusta' });
     }), 2);
     d[0].invia({ t: 'avvia' });

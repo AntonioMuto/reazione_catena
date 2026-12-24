@@ -238,6 +238,7 @@ class Gioco {
     if (m.t === 'giudizio') {
       if (['giusta', 'sbagliata', 'infrazione'].includes(m.valore) && this.giudice() === g) this._evento({ tipo: 'giudizio', valore: m.valore, n: m.n });
     } else if (m.t === 'pronto') this._pronto(g);
+    else if (m.t === 'play' && I && (this.mia(g, I.squadra) || this.giudice() === g)) this._evento({ tipo: 'play', n: m.n });
     else if (m.t === 'ruolo') this._ruolo(g, m.ruolo);
     else if ((m.t === 'stop' || m.t === 'passo') && I && this.ruoli(g).inGioco) this._evento({ tipo: m.t, n: m.n });
     return undefined;
@@ -363,7 +364,7 @@ class Gioco {
   testoRegole() {
     const c = this.cfg;
     return {
-      righe: ['Uno indovina, gli altri fanno una domanda: una parola a testa.', `Chi indovina preme STOP e ha ${c.secondiRispostaVoce} secondi per rispondere.`, 'Giusta +1, sbagliata o infrazione −1. Vince chi indovina più parole.'],
+      righe: ['Uno indovina, gli altri fanno una domanda: una parola a testa.', `Chi indovina preme STOP e ha ${c.secondiRispostaVoce} secondi per rispondere.`, 'Giusta +1, sbagliata o infrazione −1. Vince chi indovina più parole.', 'Dopo ogni risposta il tempo si ferma: premete Play per ripartire.'],
       esempio: '«Dove… si… dorme?» STOP! LETTO',
     };
   }
@@ -465,6 +466,12 @@ class Gioco {
       I.esito = valore;
       this.fx(valore === 'giusta' ? 'parolaGiusta' : 'parolaSbagliata', { squadra: sq });
       await this._respiro(1.2);
+      if (!I.restante) break;
+      // Il tempo resta fermo finché qualcuno preme Play. La parola nuova esce solo dopo.
+      I.fase = 'fermo';
+      const f = ++this.n;
+      this.cambia();
+      await this._attendi(null, (x) => x.tipo === 'avanti' || (x.tipo === 'play' && x.n === f));
     }
     I.parola = null;
     I.fase = 'fine';

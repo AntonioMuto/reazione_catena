@@ -150,7 +150,7 @@
     } else if (S.scena === 'finale') t = 'Premete OK per una nuova partita';
     else if (I && I.fase !== 'preparazione') {
       c = S.squadre[I.squadra].colore;
-      t = { via: 'Pronti…', corre: 'Passo rimasti: ' + I.passi, stop: 'STOP! La risposta?', giudizio: 'Tempo! Decide il giudice', fine: 'Fine del turno', esito: { giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Nessun giudizio: non conta' }[I.esito] }[I.fase] || '';
+      t = { via: 'Pronti…', corre: 'Passo rimasti: ' + I.passi, stop: 'STOP! La risposta?', giudizio: 'Tempo! Decide il giudice', fermo: 'Tempo fermo. Premete Play per ripartire', fine: 'Fine del turno', esito: { giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Nessun giudizio: non conta' }[I.esito] }[I.fase] || '';
     }
     var el = $('avvisoTesto');
     el.style.color = I && I.fase === 'esito' ? I.esito === 'giusta' ? 'var(--giusta)' : 'var(--sbagliata)' : c;
@@ -245,7 +245,7 @@
     if (S.pausa) comando('riprendi');
     else if (S.scena === 'regole') comando('avanti');
     else if (S.scena === 'finale') comando('lobby');
-    else if (S.intesa) comando(S.intesa.fase === 'preparazione' ? 'avanti' : 'stop');
+    else if (S.intesa) comando(S.intesa.fase === 'preparazione' || S.intesa.fase === 'fermo' ? 'avanti' : 'stop');
   }
   function indietro() { if (menuAperto) chiudiMenu(true); else apriMenu(); }
   window.reazioneIndietro = indietro; // tasto Indietro del telecomando, nell'app

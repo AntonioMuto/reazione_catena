@@ -91,7 +91,9 @@ installata, devi prima disinstallarla.
 2. Chi indovina preme **STOP** e risponde a voce entro 3 secondi.
 3. Il telefono di un'altra squadra (o il conduttore) giudica: giusta **+1**, sbagliata o
    infrazione **−1**. Non si scende sotto zero.
-4. Ci sono 3 *Passo* per turno.
+4. Dopo ogni giudizio il **tempo resta fermo**. Per ripartire si preme **Play** sul telefono della
+   squadra o del giudice, oppure OK sul telecomando. Solo allora esce la parola nuova.
+5. Ci sono 3 *Passo* per turno: con *Passo* il tempo non si ferma.
 
 **Vince chi indovina più parole.** Se più squadre sono prime a pari merito, solo quelle fanno
 uno spareggio da 20 secondi.
@@ -107,7 +109,7 @@ uno spareggio da 20 secondi.
 
 | Tasto | Che cosa fa |
 |---|---|
-| OK / Invio | Avanti, riprendi, STOP |
+| OK / Invio | Avanti, riprendi, STOP, Play |
 | Indietro / Esc | Impostazioni (e pausa) |
 | Frecce | Spostarsi nei menu |
 
