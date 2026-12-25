@@ -58,6 +58,7 @@ var Suoni = (function () {
     via: function () { [0, 1, 2].forEach(function (i) { corda(440, i, 0.2, 0.5); }); corda(880, 3, 0.8, 0.6); },
     stop: function () { corda(988, 0, 0.5, 0.7, 'square'); scivola(988, 494, 0, 0.2, 0.3); },
     scaduto: function () { corda(330, 0, 0.4, 0.5); },
+    ultima: function () { corda(330, 0, 0.5, 0.6); corda(330, 0.22, 0.5, 0.6); corda(494, 0.44, 0.9, 0.6); },
     passo: function () { soffio(0, 0.28, 900, 3200, 0.7); },
     parolaGiusta: function () { corda(784, 0, 0.5, 0.55); corda(1175, 0.09, 0.8, 0.55); },
     parolaSbagliata: function () { scivola(262, 131, 0, 0.35, 0.55, 'sawtooth'); },

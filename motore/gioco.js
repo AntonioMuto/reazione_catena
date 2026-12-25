@@ -3,7 +3,7 @@
 // Android TV (WebView): per questo non usa moduli, file né funzioni di sistema.
 
 const CONFIG_BASE = {
-  porta: 3000, massimoSquadre: 8, secondi: 60, secondiRispostaVoce: 3, passo: 3, secondiRegole: 20, secondiPreparazione: 60,
+  porta: 3000, massimoSquadre: 8, secondi: 60, secondiRispostaVoce: 3, secondiUltimaRisposta: 10, passo: 3, secondiRegole: 20, secondiPreparazione: 60,
   secondiAttesaGiudice: 30, secondiSpareggio: 20, passoSpareggio: 1, massimoSpareggi: 5, secondiPrimaDiPausaPerScollegamento: 4,
 };
 const COLORI = ['#FF7A6B', '#35D9C6', '#FFCB47', '#B9A0FF', '#A9E25C', '#FF8FCB', '#62BEFF', '#FF9F45'];
@@ -240,7 +240,7 @@ class Gioco {
     } else if (m.t === 'pronto') this._pronto(g);
     else if (m.t === 'play' && I && (this.mia(g, I.squadra) || this.giudice() === g)) this._evento({ tipo: 'play', n: m.n });
     else if (m.t === 'ruolo') this._ruolo(g, m.ruolo);
-    else if ((m.t === 'stop' || m.t === 'passo') && I && this.ruoli(g).inGioco) this._evento({ tipo: m.t, n: m.n });
+    else if (['stop', 'passo', 'lascia'].includes(m.t) && I && this.ruoli(g).inGioco) this._evento({ tipo: m.t, n: m.n });
     return undefined;
   }
 
@@ -251,6 +251,7 @@ class Gioco {
     else if (cosa === 'avanti' && !this.pausa) this._evento({ tipo: 'avanti' });
     else if (cosa === 'stop' && !this.pausa && this.intesa) this._evento({ tipo: 'stop', n: this.n });
     else if (cosa === 'salta' && this._inPartita()) this._interrompi('turno');
+    else if (cosa === 'ricomincia' && this.scena === 'gioco' && this.intesa) this._interrompi('ricomincia');
     else if (cosa === 'termina' && this._inPartita()) this._interrompi('partita');
     else if (cosa === 'avvia') this.avvia();
     else if (cosa === 'lobby' && this.scena === 'finale') { this._lobby(); this.cambia(); }
@@ -355,8 +356,14 @@ class Gioco {
 
   async _giro(ordine, secondi, passi, conta) {
     for (const i of ordine) {
-      try { await this._turno(i, secondi, passi, conta); } catch (e) {
-        if (!(e instanceof Interruzione) || e.cosa !== 'turno') throw e;
+      const prima = conta[i];
+      for (let ancora = true; ancora;) {
+        ancora = false;
+        try { await this._turno(i, secondi, passi, conta); } catch (e) {
+          if (!(e instanceof Interruzione) || !['turno', 'ricomincia'].includes(e.cosa)) throw e;
+          // Il turno si rigioca da zero: tornano anche i punti di prima.
+          if (e.cosa === 'ricomincia') { conta[i] = prima; ancora = true; }
+        }
       }
     }
   }
@@ -364,7 +371,7 @@ class Gioco {
   testoRegole() {
     const c = this.cfg;
     return {
-      righe: ['Uno indovina, gli altri fanno una domanda: una parola a testa.', `Chi indovina preme STOP e ha ${c.secondiRispostaVoce} secondi per rispondere.`, 'Giusta +1, sbagliata o infrazione −1. Vince chi indovina più parole.', 'Dopo ogni risposta il tempo si ferma: premete Play per ripartire.'],
+      righe: ['Uno indovina, gli altri fanno una domanda: una parola a testa.', `Chi indovina preme STOP e ha ${c.secondiRispostaVoce} secondi per rispondere.`, 'Giusta +1, sbagliata o infrazione −1. Vince chi indovina più parole.', 'Dopo ogni risposta il tempo si ferma: premete Play per ripartire.', ...(c.secondiUltimaRisposta ? ['A tempo scaduto, chi indovina può tentare un\'ultima risposta.'] : [])],
       esempio: '«Dove… si… dorme?» STOP! LETTO',
     };
   }
@@ -432,9 +439,19 @@ class Gioco {
       this._conta(I.restante, secondi * 1000);
       this.cambia();
       const via = this.orologio.ora();
-      const e = await this._attendi(I.restante, (x) => x.n === n && (x.tipo === 'stop' || (x.tipo === 'passo' && I.passi > 0) || (x.tipo === 'giudizio' && x.valore === 'infrazione')));
+      let e = await this._attendi(I.restante, (x) => x.n === n && (x.tipo === 'stop' || (x.tipo === 'passo' && I.passi > 0) || (x.tipo === 'giudizio' && x.valore === 'infrazione')));
       I.restante = e ? Math.max(0, I.restante - (this.orologio.ora() - via)) : 0;
-      if (!e) break;
+      if (!e) {
+        if (!c.secondiUltimaRisposta) break;
+        // Tempo scaduto: chi indovina sceglie se rischiare sull'ultima parola. Chi non sceglie lascia.
+        I.fase = 'ultima';
+        const u = ++this.n;
+        this._conta(c.secondiUltimaRisposta * 1000);
+        this.fx('ultima', { squadra: sq });
+        this.cambia();
+        e = await this._attendi(c.secondiUltimaRisposta * 1000, (x) => x.n === u && (x.tipo === 'stop' || x.tipo === 'lascia'));
+        if (!e || e.tipo === 'lascia') break;
+      }
       if (e.tipo === 'passo') {
         I.passi--;
         I.parola = null;

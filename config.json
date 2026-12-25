@@ -4,6 +4,7 @@
   "massimoSquadre": 8,
   "secondi": 60,
   "secondiRispostaVoce": 3,
+  "secondiUltimaRisposta": 10,
   "passo": 3,
   "secondiRegole": 20,
   "secondiPreparazione": 60,

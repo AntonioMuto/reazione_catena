@@ -150,7 +150,7 @@
     } else if (S.scena === 'finale') t = 'Premete OK per una nuova partita';
     else if (I && I.fase !== 'preparazione') {
       c = S.squadre[I.squadra].colore;
-      t = { via: 'Pronti…', corre: 'Passo rimasti: ' + I.passi, stop: 'STOP! La risposta?', giudizio: 'Tempo! Decide il giudice', fermo: 'Tempo fermo. Premete Play per ripartire', fine: 'Fine del turno', esito: { giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Nessun giudizio: non conta' }[I.esito] }[I.fase] || '';
+      t = { via: 'Pronti…', corre: 'Passo rimasti: ' + I.passi, stop: 'STOP! La risposta?', ultima: 'Tempo scaduto! Vuoi rispondere?', giudizio: 'Tempo! Decide il giudice', fermo: 'Tempo fermo. Premete Play per ripartire', fine: 'Fine del turno', esito: { giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Nessun giudizio: non conta' }[I.esito] }[I.fase] || '';
     }
     var el = $('avvisoTesto');
     el.style.color = I && I.fase === 'esito' ? I.esito === 'giusta' ? 'var(--giusta)' : 'var(--sbagliata)' : c;
@@ -186,9 +186,9 @@
     var I = S.intesa, el = scena.querySelector('.tondo');
     if (!I || !el) return;
     var ms = S.timer ? Math.max(0, S.timer.fermo ? S.timer.restante : fine - performance.now()) : 0, s = Math.ceil(ms / 1000 - 0.02);
-    var resta = I.fase === 'corre' ? ms : I.restante, voce = I.fase === 'stop', fretta = voce || (I.fase === 'corre' && s <= 5);
+    var resta = I.fase === 'corre' ? ms : I.restante, ultima = I.fase === 'ultima', voce = I.fase === 'stop' || ultima, fretta = I.fase === 'stop' || (ultima && s <= 5) || (I.fase === 'corre' && s <= 5);
     testo(el.firstChild, String(voce || I.fase === 'via' ? s : Math.ceil(resta / 1000)));
-    testo(el.lastChild, voce ? 'restano ' + Math.ceil(resta / 1000) + ' s' : '');
+    testo(el.lastChild, ultima ? 'per scegliere' : voce && resta > 0 ? 'restano ' + Math.ceil(resta / 1000) + ' s' : '');
     el.className = 'tondo' + (fretta ? ' fretta' : I.fase === 'corre' ? '' : ' voce');
     if (fretta && s > 0 && s !== ultimoTic && S.timer && !S.timer.fermo) Suoni.suona('tic');
     ultimoTic = s;
@@ -229,6 +229,7 @@
   function chiudiMenu(riprendi) { menuAperto = false; $('menu').hidden = true; $('menu').innerHTML = ''; if (riprendi && S.pausa) comando('riprendi'); var b = $('bImp'); if (b) b.focus(); }
   function disegnaMenu() {
     var d = dettagli, v = Suoni.volume(), m = $('menu'), voci = [['Torna al gioco', function () { chiudiMenu(true); }]];
+    if (S.scena === 'gioco' && S.intesa) voci.push(['Ricomincia questo turno', function () { chiudiMenu(false); comando('ricomincia'); }]);
     if (inPartita()) voci.push(['Salta questo turno', function () { chiudiMenu(false); comando('salta'); }], ['Termina la partita', function () { chiudiMenu(false); comando('termina'); }]);
     voci.push(['Suoni: ' + (v === 1 ? 'normali' : v ? 'bassi' : 'spenti'), function () { Suoni.volume(v === 1 ? 0.4 : v ? 0 : 1); disegnaMenu(); Suoni.suona('lettera'); }], ['Azzera parole usate', function () { manda({ t: 'azzera' }); }]);
     var prima = [].indexOf.call(m.querySelectorAll('button'), document.activeElement);

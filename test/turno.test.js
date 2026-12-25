@@ -93,3 +93,41 @@ test('se cade il telefono della squadra di turno il tempo si ferma e poi riprend
     [torna, giu, t].forEach((x) => x.presa.chiudi());
   } finally { s.ferma(); }
 });
+
+test('a tempo scaduto chi indovina sceglie se rispondere, e il turno si può ricominciare', async () => {
+  const { s, ind, sug, giu, t } = await inizia({ velocita: 20 });
+  const via = async () => {
+    await finche(() => sug.stato.intesa.fase === 'preparazione', 'preparazione');
+    sug.invia({ t: 'pronto' });
+    await finche(() => ind.stato.intesa.fase === 'ultima' && giu.stato.intesa.fase === 'ultima', 'tempo scaduto');
+  };
+  const turno = () => t.stato.intesa.squadra;
+  try {
+    await finche(() => ind.stato.intesa.fase === 'ultima' && giu.stato.intesa.fase === 'ultima', 'tempo scaduto');
+    assert.equal(ind.stato.intesa.parola, null, 'chi indovina non vede la parola');
+    assert.ok(ind.stato.intesa.stopQui && giu.stato.intesa.parola);
+    ind.invia({ t: 'stop', n: ind.stato.n - 1 }); // STOP premuto un attimo tardi: non sceglie al posto suo
+    giu.invia({ t: 'lascia', n: giu.stato.n }); // l'altra squadra non decide
+    await dormi(30);
+    assert.equal(s.gioco.intesa.fase, 'ultima');
+    ind.invia({ t: 'stop', n: ind.stato.n });
+    await finche(() => giu.stato.intesa.fase === 'stop', 'risposta');
+    giu.invia({ t: 'giudizio', n: giu.stato.n, valore: 'giusta' });
+    await finche(() => t.stato.intesa.fase === 'fine', 'fine senza Play');
+    assert.equal(s.gioco.conta[0], 1);
+
+    // Ricominciare, anche dalla pausa del menu, riporta punti, tempo e passo.
+    t.invia({ t: 'comando', cosa: 'pausa' });
+    await finche(() => t.stato.pausa, 'pausa');
+    t.invia({ t: 'comando', cosa: 'ricomincia' });
+    await finche(() => t.stato.intesa.fase === 'preparazione' && !t.stato.pausa, 'turno da capo');
+    assert.equal(turno(), 0);
+    assert.deepEqual([t.stato.intesa.conta[0], t.stato.intesa.passi, t.stato.intesa.restante], [0, 3, 60000]);
+
+    await via();
+    ind.invia({ t: 'lascia', n: ind.stato.n });
+    await finche(() => turno() === 1, 'turno della seconda squadra');
+    assert.equal(s.gioco.conta[0], 0, 'lasciare non costa niente');
+    [ind, sug, giu, t].forEach((x) => x.presa.chiudi());
+  } finally { s.ferma(); }
+});

@@ -94,6 +94,13 @@ installata, devi prima disinstallarla.
 4. Dopo ogni giudizio il **tempo resta fermo**. Per ripartire si preme **Play** sul telefono della
    squadra o del giudice, oppure OK sul telecomando. Solo allora esce la parola nuova.
 5. Ci sono 3 *Passo* per turno: con *Passo* il tempo non si ferma.
+6. **Quando scade il tempo**, chi indovina ha 10 secondi per scegliere: *Rispondo* tenta la parola
+   in corso (+1 o −1 come sempre), *Lascio* chiude il turno senza penalità. Se non sceglie, vale
+   *Lascio*. Con un telefono solo per squadra preme chi lo tiene; dal telecomando, OK vale *Rispondo*.
+
+**Qualcosa è andato storto?** *Impostazioni*, *Ricomincia questo turno*: la squadra che sta giocando
+rifà il turno da capo, con tempo pieno, tutti i *Passo*, parole nuove e il punteggio che aveva prima.
+Si può fare finché non tocca alla squadra seguente.
 
 **Vince chi indovina più parole.** Se più squadre sono prime a pari merito, solo quelle fanno
 uno spareggio da 20 secondi.
@@ -129,6 +136,7 @@ Le parole già uscite non tornano finché non sono finite tutte. Per ricominciar
 
 Apri `config.json`, cambia i numeri, salva e riavvia. I tempi sono in secondi. Per esempio
 `secondi` è la durata del turno e `passo` il numero di *Passo*.
+Con `secondiUltimaRisposta` a 0 il turno finisce appena scade il tempo.
 
 ## Problemi frequenti
 

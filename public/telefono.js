@@ -112,6 +112,12 @@
       else if (I.giudica) h = parola('Vietato dirla, dirne una parte o un derivato.') + '<button class="no" style="flex:none;padding:30px" data-g="infrazione">Infrazione</button>';
       else if (I.scegli) h = frase('Suggerisci anche tu?', 'Se indovini, non premere: vedresti la parola.') + '<button class="pieno" data-r="suggeritore">Suggerisco io</button>';
       else h = frase('Gioca ' + q, 'Ascoltate bene: presto tocca a voi.');
+    } else if (I.fase === 'ultima') {
+      var scelta = '<button class="si" data-a="stop">Rispondo</button><button class="linea" style="padding:22px" data-a="lascia">Lascio</button>';
+      if (I.indovina) h = frase('Tempo scaduto!', 'Vuoi provare a rispondere? Giusta +1, sbagliata −1.') + scelta;
+      else if (I.suggerisce && I.stopQui) h = parola('Tempo scaduto! Chi indovina vuole provare a rispondere?') + scelta;
+      else if (I.suggerisce || I.giudica) h = parola('Tempo scaduto! Chi indovina sceglie se rispondere.');
+      else h = frase('Tempo scaduto!', 'Chi indovina sceglie se rispondere.');
     } else if (I.fase === 'stop' || I.fase === 'giudizio') {
       if (I.giudica) h = parola(I.fase === 'stop' ? 'La risposta è a voce, in pochi secondi.' : 'Tempo scaduto: decidi tu.') + '<button class="si" data-g="giusta">Giusta</button><button class="no" data-g="sbagliata">Sbagliata</button>' + infrazione;
       else if (I.indovina) h = frase(I.fase === 'stop' ? 'Rispondi!' : 'Decide il giudice', I.fase === 'stop' ? 'A voce, subito.' : '');
@@ -189,7 +195,7 @@
   }
 
   function fx(m) {
-    if (m.nome === 'stop') vibra(120);
+    if (m.nome === 'stop' || m.nome === 'ultima') vibra(120);
     else if (m.nome === 'parolaGiusta' || m.nome === 'finale') vibra([60, 50, 160]);
     else if (m.nome === 'parolaSbagliata') vibra(300);
     else if (m.nome === 'preparazione' && S && (S.io.tutte || S.io.squadra === m.squadra)) vibra([80, 60, 80]);
