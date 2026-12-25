@@ -125,6 +125,11 @@ test('a tempo scaduto chi indovina sceglie se rispondere, e il turno si può ric
     assert.deepEqual([t.stato.intesa.conta[0], t.stato.intesa.passi, t.stato.intesa.restante], [0, 3, 60000]);
 
     await via();
+    giu.invia({ t: 'giudizio', n: giu.stato.n, valore: 'giusta' }); // risposta a voce, senza premere
+    await finche(() => t.stato.intesa.fase === 'fine', 'il giudice decide subito');
+    assert.equal(s.gioco.conta[0], 1);
+    t.invia({ t: 'comando', cosa: 'ricomincia' });
+    await via();
     ind.invia({ t: 'lascia', n: ind.stato.n });
     await finche(() => turno() === 1, 'turno della seconda squadra');
     assert.equal(s.gioco.conta[0], 0, 'lasciare non costa niente');

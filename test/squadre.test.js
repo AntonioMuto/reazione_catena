@@ -71,3 +71,25 @@ test('config e parole sbagliate vengono segnalate senza bloccare il gioco', () =
   assert.equal(avvisi.length, 3);
   assert.throws(() => leggiParole({ parole: [] }, avvisi));
 });
+
+test('le squadre che non giocano vedono la parola, chi gioca senza ruolo no', async () => {
+  const s = await nuovoServer({ velocita: 4, casuale: () => 0.999 });
+  try {
+    const d = [await telefono(s, 0), await telefono(s, 0), await telefono(s, 1), await telefono(s, 2)];
+    const t = await tv(s);
+    d[0].invia({ t: 'avvia' });
+    await finche(() => t.stato.scena === 'regole', 'regole');
+    t.invia({ t: 'comando', cosa: 'avanti' });
+    await finche(() => t.stato.intesa, 'turno');
+    t.invia({ t: 'comando', cosa: 'avanti' });
+    await finche(() => d[3].stato.intesa.parola, 'parola a chi non gioca');
+    const nuovo = await telefono(s, 0);
+    assert.ok(!d[3].stato.intesa.giudica && !d[3].stato.intesa.mia);
+    assert.equal(d[3].stato.intesa.parola, s.gioco.intesa.parola);
+    assert.ok(d[0].stato.intesa.indovina);
+    assert.equal(d[0].stato.intesa.parola, null);
+    assert.equal(nuovo.stato.intesa.parola, null);
+    assert.ok(!('parola' in t.stato.intesa));
+    [...d, nuovo, t].forEach((x) => x.presa.chiudi());
+  } finally { s.ferma(); }
+});

@@ -88,6 +88,7 @@ installata, devi prima disinstallarla.
 
 1. Chi suggerisce vede la parola segreta sul telefono. A turno, **una parola a testa**, i
    compagni costruiscono una domanda.
+   Le squadre che non giocano vedono anche loro la parola sul telefono: non va detta né mostrata.
 2. Chi indovina preme **STOP** e risponde a voce entro 3 secondi.
 3. Il telefono di un'altra squadra (o il conduttore) giudica: giusta **+1**, sbagliata o
    infrazione **−1**. Non si scende sotto zero.
@@ -96,7 +97,7 @@ installata, devi prima disinstallarla.
 5. Ci sono 3 *Passo* per turno: con *Passo* il tempo non si ferma.
 6. **Quando scade il tempo**, chi indovina ha 10 secondi per scegliere: *Rispondo* tenta la parola
    in corso (+1 o −1 come sempre), *Lascio* chiude il turno senza penalità. Se non sceglie, vale
-   *Lascio*. Con un telefono solo per squadra preme chi lo tiene; dal telecomando, OK vale *Rispondo*.
+   *Lascio*. Se risponde a voce senza premere, il giudice può decidere subito. Con un telefono solo per squadra preme chi lo tiene; dal telecomando, OK vale *Rispondo*.
 
 **Qualcosa è andato storto?** *Impostazioni*, *Ricomincia questo turno*: la squadra che sta giocando
 rifà il turno da capo, con tempo pieno, tutti i *Passo*, parole nuove e il punteggio che aveva prima.

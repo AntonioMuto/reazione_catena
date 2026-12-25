@@ -27,7 +27,7 @@ async function gioca({ telefoni, squadre, quante, velocita }) {
       x.alMessaggio = (m) => {
         const I = s.gioco.intesa;
         if (I && I.parola) segrete.add(I.parola);
-        if (m.intesa && (m.intesa.suggerisce || m.intesa.giudica)) { massimoSuggeritori++; return; }
+        if (m.intesa && (m.intesa.suggerisce || m.intesa.giudica || m.intesa.mia === false)) { massimoSuggeritori++; return; }
         controllati++;
         const v = valori(m);
         segrete.forEach((p) => { if (v.includes(p)) spiate.push(`${i ? 'telefono ' + (i - 1) : 'TV'}: ${p}`); });

@@ -444,12 +444,13 @@ class Gioco {
       if (!e) {
         if (!c.secondiUltimaRisposta) break;
         // Tempo scaduto: chi indovina sceglie se rischiare sull'ultima parola. Chi non sceglie lascia.
+        // Se risponde a voce senza premere, il giudice può decidere subito.
         I.fase = 'ultima';
         const u = ++this.n;
         this._conta(c.secondiUltimaRisposta * 1000);
         this.fx('ultima', { squadra: sq });
         this.cambia();
-        e = await this._attendi(c.secondiUltimaRisposta * 1000, (x) => x.n === u && (x.tipo === 'stop' || x.tipo === 'lascia'));
+        e = await this._attendi(c.secondiUltimaRisposta * 1000, (x) => x.n === u && ['stop', 'lascia', 'giudizio'].includes(x.tipo));
         if (!e || e.tipo === 'lascia') break;
       }
       if (e.tipo === 'passo') {
@@ -578,7 +579,8 @@ class Gioco {
       const I = this.intesa;
       const r = this.ruoli(g);
       Object.assign(v.intesa, r, {
-        parola: r.suggerisce || r.giudica ? I.parola : null,
+        // Chi non è in gioco segue la sfida sapendo la parola; un compagno senza ruolo no, potrebbe indovinare.
+        parola: r.suggerisce || r.giudica || !r.mia ? I.parola : null,
         stopQui: r.indovina || (r.suggerisce && !this.telefoni(I.squadra).some((x) => x.id === I.indovino)),
         telefoni: this.telefoni(I.squadra).length,
         haIndovino: !!I.indovino,

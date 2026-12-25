@@ -97,7 +97,7 @@
     var passo = I.passi > 0 && I.inGioco ? '<button class="linea" data-a="passo">Passo (' + I.passi + ')</button>' : '';
     var infrazione = I.giudica ? '<button class="linea" data-g="infrazione">Infrazione</button>' : '';
     if (I.fase === 'preparazione') {
-      if (!mia) h = frase(I.giudica ? 'Sei il giudice' : 'Tocca a ' + q, I.giudica ? 'Vedrai la parola segreta: non farla vedere a chi indovina. Dopo lo STOP decidi se la risposta è giusta.' : 'Seguite la sfida sulla TV.');
+      if (!mia) h = frase(I.giudica ? 'Sei il giudice' : 'Tocca a ' + q, I.giudica ? 'Vedrai la parola segreta: non farla vedere a chi indovina. Dopo lo STOP decidi se la risposta è giusta.' : 'Vedrete anche voi la parola segreta: non fatela vedere né sentire a chi indovina.');
       else {
         h = frase('Tocca a ' + (S.io.tutte ? q : 'voi'), S.io.tutte ? 'Tiene il telefono chi suggerisce. Dopo lo STOP passatelo a un\'altra squadra, che giudica.' :
           I.indovina ? (I.telefoni > 1 ? 'Questo è il telefono di chi indovina: avrà il pulsante STOP.' : 'Il telefono lo tiene chi indovina. I suggeritori leggono la parola sul telefono del giudice.') :
@@ -111,16 +111,18 @@
       else if (I.suggerisce) h = parola('Una parola a testa, per fare una domanda.') + (I.stopQui ? '<button class="stop basso" data-a="stop">STOP</button>' : '') + (passo || infrazione ? '<div class="fila">' + passo + infrazione + '</div>' : '');
       else if (I.giudica) h = parola('Vietato dirla, dirne una parte o un derivato.') + '<button class="no" style="flex:none;padding:30px" data-g="infrazione">Infrazione</button>';
       else if (I.scegli) h = frase('Suggerisci anche tu?', 'Se indovini, non premere: vedresti la parola.') + '<button class="pieno" data-r="suggeritore">Suggerisco io</button>';
-      else h = frase('Gioca ' + q, 'Ascoltate bene: presto tocca a voi.');
+      else h = parola('Gioca ' + q + '. Non ditela e non fatela vedere!');
     } else if (I.fase === 'ultima') {
       var scelta = '<button class="si" data-a="stop">Rispondo</button><button class="linea" style="padding:22px" data-a="lascia">Lascio</button>';
       if (I.indovina) h = frase('Tempo scaduto!', 'Vuoi provare a rispondere? Giusta +1, sbagliata −1.') + scelta;
       else if (I.suggerisce && I.stopQui) h = parola('Tempo scaduto! Chi indovina vuole provare a rispondere?') + scelta;
-      else if (I.suggerisce || I.giudica) h = parola('Tempo scaduto! Chi indovina sceglie se rispondere.');
+      else if (I.giudica) h = parola('Tempo scaduto! Se chi indovina risponde, decidi tu.') + '<button class="si" data-g="giusta">Giusta</button><button class="no" data-g="sbagliata">Sbagliata</button>';
+      else if (I.parola) h = parola('Tempo scaduto! Chi indovina sceglie se rispondere.');
       else h = frase('Tempo scaduto!', 'Chi indovina sceglie se rispondere.');
     } else if (I.fase === 'stop' || I.fase === 'giudizio') {
       if (I.giudica) h = parola(I.fase === 'stop' ? 'La risposta è a voce, in pochi secondi.' : 'Tempo scaduto: decidi tu.') + '<button class="si" data-g="giusta">Giusta</button><button class="no" data-g="sbagliata">Sbagliata</button>' + infrazione;
       else if (I.indovina) h = frase(I.fase === 'stop' ? 'Rispondi!' : 'Decide il giudice', I.fase === 'stop' ? 'A voce, subito.' : '');
+      else if (!mia) h = parola('STOP! Ora risponde chi indovina.');
       else h = frase('STOP', 'Ora risponde chi indovina.');
     } else if (I.fase === 'esito') h = frase({ giusta: 'Giusta! +1', sbagliata: 'Sbagliata, −1', infrazione: 'Infrazione, −1', annullata: 'Non conta' }[I.esito], '');
     else if (I.fase === 'fermo') h = frase('Tempo fermo', I.mia || I.giudica ? 'Quando siete pronti, premete Play.' : 'Tra poco si riparte.') + (I.mia || I.giudica ? '<button class="gigante" data-a="play">Play</button>' : '');
@@ -202,9 +204,22 @@
   }
 
   // ───────────── collegamento ─────────────
+  // Se il gioco è stato aggiornato mentre la pagina era aperta, al ricollegamento la si ricarica:
+  // una pagina vecchia non conosce le schermate nuove.
+  var pagina = null;
+  function controllaPagina() {
+    if (!window.fetch || !window.Promise) return;
+    Promise.all(['telefono.html', 'telefono.css', 'telefono.js'].map(function (f) {
+      return fetch(f, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(f); return r.text(); });
+    })).then(function (t) {
+      t = t.join('');
+      if (pagina !== null && pagina !== t) location.reload();
+      pagina = t;
+    }).catch(function () { /* si riprova al prossimo collegamento */ });
+  }
   function collega() {
     var p = presa = new WebSocket('ws://' + location.host + '/ws');
-    p.onopen = function () { ultimo = Date.now(); tentativi = 0; manda({ t: 'entra', id: memoria.leggi() }); };
+    p.onopen = function () { ultimo = Date.now(); tentativi = 0; manda({ t: 'entra', id: memoria.leggi() }); controllaPagina(); };
     p.onmessage = function (e) {
       ultimo = Date.now();
       var m = JSON.parse(e.data);
