@@ -232,6 +232,7 @@
     if (S.scena === 'gioco' && S.intesa) voci.push(['Ricomincia questo turno', function () { chiudiMenu(false); comando('ricomincia'); }]);
     if (inPartita()) voci.push(['Salta questo turno', function () { chiudiMenu(false); comando('salta'); }], ['Termina la partita', function () { chiudiMenu(false); comando('termina'); }]);
     voci.push(['Suoni: ' + (v === 1 ? 'normali' : v ? 'bassi' : 'spenti'), function () { Suoni.volume(v === 1 ? 0.4 : v ? 0 : 1); disegnaMenu(); Suoni.suona('lettera'); }], ['Azzera parole usate', function () { manda({ t: 'azzera' }); }]);
+    if (window.Samsung) voci.push(['Esci dal gioco', function () { comando('termina'); Samsung.esci(); }]);
     var prima = [].indexOf.call(m.querySelectorAll('button'), document.activeElement);
     m.innerHTML = '<h1>Impostazioni</h1><div class="voci">' + voci.map(function (x) { return '<button>' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="info">' + (d ?
       '<p>Parole ancora da vedere: <b>' + d.libere + '</b> su ' + d.totale + '.</p><p>I telefoni si collegano a <b>' + esc(d.indirizzi[0].replace('http://', '')) + '</b></p>' +
@@ -273,7 +274,7 @@
     else if (m.t === 'impostazioni') { dettagli = m; if (menuAperto) disegnaMenu(); }
   }
   function collega() {
-    presa = new WebSocket('ws://' + location.host + '/ws');
+    presa = new WebSocket('ws://' + (window.Samsung ? Samsung.indirizzo() : location.host) + '/ws');
     presa.onopen = function () { ultimo = Date.now(); manda({ t: 'tv' }); };
     presa.onmessage = function (e) { ricevi(JSON.parse(e.data)); };
     presa.onclose = function () {

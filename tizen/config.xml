@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://reazione.it/intesa" version="@VERSIONE@" viewmodes="maximized">
+    <!-- Il gioco parla solo sulla rete di casa, in http: nessun server esterno. -->
+    <access origin="*" subdomains="true"/>
+    <tizen:application id="rEaZiNtEsa.Intesa" package="rEaZiNtEsa" required_version="4.0"/>
+    <name>Intesa</name>
+    <icon src="icona.png"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+    <feature name="http://tizen.org/feature/web.service"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:profile name="tv-samsung"/>
+    <!-- Il server per i telefoni: Node.js in background, dentro la TV. -->
+    <tizen:service id="rEaZiNtEsa.Servizio" auto-restart="false" on-boot="false">
+        <tizen:content src="servizio.js"/>
+        <tizen:name>IntesaServizio</tizen:name>
+        <tizen:description>Collega i telefoni al gioco</tizen:description>
+        <tizen:category name="http://tizen.org/category/service"/>
+    </tizen:service>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

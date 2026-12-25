@@ -93,7 +93,11 @@ class Orologio {
 
 // Ferma il turno o la partita in corso, ovunque si trovi.
 class Interruzione extends Error {
-  constructor(cosa) { super('interruzione: ' + cosa); this.cosa = cosa; }
+  constructor(cosa) {
+    super('interruzione: ' + cosa);
+    Object.setPrototypeOf(this, Interruzione.prototype); // serve alla versione tradotta per le TV Samsung
+    this.cosa = cosa;
+  }
 }
 
 class Gioco {

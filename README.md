@@ -13,8 +13,9 @@ Ogni squadra gioca un turno da 60 secondi: servono circa due minuti a squadra.
 |---|---|---|
 | **A. Computer + TV** | Un PC o Mac, qualsiasi TV | Per cominciare subito |
 | **B. App sulla TV** | Una TV o un box con Android TV / Google TV | Per giocare senza computer |
+| **C. App per TV Samsung** | Una TV Samsung con Tizen (dal 2018 in poi) e un PC per installarla | Per giocare senza computer |
 
-In tutti e due i casi TV, computer e telefoni devono stare **sulla stessa rete Wi-Fi**.
+In tutti i casi TV, computer e telefoni devono stare **sulla stessa rete Wi-Fi**.
 La rete "ospiti" di solito non va bene, perché isola i dispositivi tra loro.
 
 ## A. Giocare con il computer
@@ -69,6 +70,50 @@ Alla fine trovi `intesa.apk`. Dentro ci sono `parole.json` e `config.json` così
 quel momento: se li cambi, ricrea l'APK e reinstallalo.
 Conserva `android/reazione.keystore`: senza quel file non puoi aggiornare l'app già
 installata, devi prima disinstallarla.
+
+## C. Installare l'app su una TV Samsung
+
+Anche qui l'app contiene tutto il gioco e la TV fa da server ai telefoni. Le TV Samsung non
+installano file da chiavetta: serve un computer sulla stessa rete, solo per l'installazione.
+
+**Sul computer, una volta sola**
+
+1. Installa Node.js e [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html).
+   Dal *Package Manager* aggiungi *TV Extensions*, *Samsung Certificate Extension* e *Certificate Manager*.
+2. Nella cartella del gioco esegui `npm install`.
+
+**Sulla TV, una volta sola**
+
+1. Apri *App* e digita `12345` sul telecomando.
+2. Attiva *Developer mode*, scrivi l'indirizzo IP del computer e spegni e riaccendi la TV.
+3. Leggi l'indirizzo della TV in Impostazioni, *Generali*, *Rete*, *Stato rete*.
+
+**Il certificato, una volta sola**
+
+Nel *Device Manager* di Tizen Studio collega la TV. Poi nel *Certificate Manager* premi **+**,
+scegli **Samsung**, *TV*, entra con un account Samsung e controlla che nell'elenco ci sia il
+DUID della tua TV. Il profilo attivo è quello che firma l'app. I certificati *Tizen* generici
+di solito bastano solo sulle TV meno recenti.
+Conserva il certificato: con uno diverso l'app non si aggiorna, va prima disinstallata.
+
+**Creare e installare**
+
+```
+npm run wgt -- 192.168.1.50
+```
+
+con l'indirizzo della tua TV. Senza indirizzo crea soltanto `intesa.wgt`. Per usare un profilo
+diverso da quello attivo imposta `TIZEN_PROFILO`; se Tizen Studio è in una cartella insolita,
+`TIZEN_STUDIO`. Come per l'APK, se cambi `parole.json` o `config.json` ripeti il comando.
+
+Sulla TV il tasto **Indietro** apre le impostazioni, dove c'è anche *Esci dal gioco*.
+
+| Problema | Soluzione |
+|---|---|
+| La TV non si collega (`connect` fallisce) | Developer mode attivo? L'IP del computer è quello giusto? TV riavviata? |
+| Errore su firma o certificato (`-12`, `signature`, `certificate`) | Serve il certificato **Samsung** con il DUID di questa TV |
+| Errore su autore diverso (`author`) | Disinstalla prima l'Intesa già presente |
+| Resta "La TV si sta ricollegando al gioco" | Chiudi l'app, spegni e riaccendi la TV |
 
 ## Squadre e telefoni
 
@@ -151,9 +196,12 @@ Con `secondiUltimaRisposta` a 0 il turno finisce appena scade il tempo.
 
 ## Per chi sviluppa
 
-Nessuna dipendenza npm. `motore/gioco.js` è il motore e non usa funzioni di Node: sul computer
+Nessuna dipendenza npm per giocare (TypeScript serve solo a creare l'app Samsung). `motore/gioco.js` è il motore e non usa funzioni di Node: sul computer
 lo esegue `server.js`, nell'app lo esegue la pagina della TV, e `android/` contiene solo un
-piccolo server di rete. Per questo l'app non include Node. `npm test` gioca partite intere con
+piccolo server di rete. Per questo l'app non include Node.
+Sulle TV Samsung una pagina non può fare da server: `server.js` gira in un servizio Tizen, cioè nel
+Node.js della TV. `strumenti/crea-wgt.js` lo unisce in un file solo e lo traduce in ES5 con TypeScript,
+perché quel Node può essere molto vecchio; in `tizen/` c'è solo l'involucro. `npm test` gioca partite intere con
 telefoni simulati (circa 10 secondi).
 
 Font: Bricolage Grotesque e Atkinson Hyperlegible, licenza OFL (testi in `public/font`).

@@ -13,7 +13,8 @@ const PAGINE = { '/': 'telefono.html', '/tv': 'tv.html' };
 // Indirizzo da far aprire ai telefoni: prima le reti di casa, per ultime le schede virtuali.
 function indirizzi() {
   const lista = [];
-  const reti = os.networkInterfaces();
+  let reti = {};
+  try { reti = os.networkInterfaces(); } catch (e) { /* vietato su alcune TV */ }
   for (const nome of Object.keys(reti)) {
     for (const r of reti[nome]) {
       if (r.internal || (r.family !== 'IPv4' && r.family !== 4) || r.address.startsWith('169.254.')) continue;
@@ -25,31 +26,35 @@ function indirizzi() {
   return ip.length ? ip : ['localhost'];
 }
 
-function leggiJson(file) {
-  const testo = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+// leggi(nome) restituisce un file del gioco: dalla cartella, o dal pacchetto dell'app Samsung.
+const daCartella = (radice) => (nome) => fs.readFileSync(path.join(radice, nome));
+
+function leggiJson(leggi, file) {
+  const testo = leggi(file).toString('utf8').replace(/^\uFEFF/, '');
   try { return JSON.parse(testo); } catch (e) {
     const m = /position (\d+)/.exec(e.message);
-    throw new Error(`${path.basename(file)} ha un errore di scrittura${m ? ' vicino alla riga ' + testo.slice(0, +m[1]).split('\n').length : ''}: controlla virgole e virgolette.`);
+    throw new Error(`${file} ha un errore di scrittura${m ? ' vicino alla riga ' + testo.slice(0, +m[1]).split('\n').length : ''}: controlla virgole e virgolette.`);
   }
 }
 
-function carica(radice) {
+function carica(leggi) {
   const avvisi = [];
-  const config = completaConfig(leggiJson(path.join(radice, 'config.json')), avvisi);
-  return { config, parole: leggiParole(leggiJson(path.join(radice, 'parole.json')), avvisi), avvisi };
+  const config = completaConfig(leggiJson(leggi, 'config.json'), avvisi);
+  return { config, parole: leggiParole(leggiJson(leggi, 'parole.json'), avvisi), avvisi };
 }
 
 function avvia(opzioni) {
   const o = opzioni || {};
+  const leggi = o.leggi || daCartella(__dirname);
   const usate = path.join(o.dati || path.join(__dirname, 'dati'), 'usate.json');
   let porta = 0;
-  const sala = new Sala(Object.assign(carica(__dirname), {
+  const sala = new Sala(Object.assign(carica(leggi), {
     velocita: o.velocita, casuale: o.casuale,
     nuovoId: () => crypto.randomBytes(12).toString('hex'),
-    indirizzi: () => indirizzi().map((ip) => `http://${ip}:${porta}`),
+    indirizzi: () => (o.indirizzi || indirizzi)().map((ip) => `http://${ip}:${porta}`),
     memoria: {
       leggi() { try { return JSON.parse(fs.readFileSync(usate, 'utf8')); } catch (e) { return []; } },
-      scrivi(x) { try { fs.mkdirSync(path.dirname(usate), { recursive: true }); fs.writeFileSync(usate, JSON.stringify(x)); } catch (e) { console.warn('Non riesco a salvare le parole usate:', e.message); } },
+      scrivi(x) { try { if (!fs.existsSync(path.dirname(usate))) fs.mkdirSync(path.dirname(usate), { recursive: true }); fs.writeFileSync(usate, JSON.stringify(x)); } catch (e) { console.warn('Non riesco a salvare le parole usate:', e.message); } },
     },
   }, o.config ? { config: o.config } : {}));
   sala.o.avvisi.forEach((a) => console.warn('Attenzione:', a));
@@ -67,7 +72,7 @@ function avvia(opzioni) {
     // Solo nomi semplici dentro public/: niente ".." e niente percorsi nascosti.
     if (req.method === 'GET' && /^(font\/)?[\w-]+\.(html|js|css|woff2|txt)$/.test(nome)) {
       try {
-        const dato = fs.readFileSync(path.join(__dirname, 'public', nome));
+        const dato = leggi('public/' + nome);
         res.writeHead(200, { 'Content-Type': TIPI[path.extname(nome)], 'Cache-Control': nome.endsWith('.woff2') ? 'max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' });
         return res.end(dato);
       } catch (e) { /* 404 */ }
@@ -78,7 +83,9 @@ function avvia(opzioni) {
   server.on('upgrade', (req, socket, testa) => {
     // Accetta solo pagine servite da questo stesso indirizzo.
     const origine = req.headers.origin;
-    if (req.url !== '/ws' || (origine && origine.replace(/^https?:\/\//, '') !== req.headers.host)) return socket.destroy();
+    // Nell'app Samsung il tabellone è un file dentro la TV stessa, quindi senza indirizzo.
+    const interna = o.tabelloneInterno && /^(file:|null$)/.test(origine) && /^(::ffff:)?127\.|^::1$/.test(socket.remoteAddress);
+    if (req.url !== '/ws' || (origine && !interna && origine.replace(/^https?:\/\//, '') !== req.headers.host)) return socket.destroy();
     const p = ws.accetta(req, socket, testa);
     if (!p) return undefined;
     prese.add(p);
@@ -108,4 +115,4 @@ if (require.main === module) {
   }).catch((e) => { console.error('\n  Il gioco non parte:', e.message, '\n'); process.exitCode = 1; });
 }
 
-module.exports = { avvia, carica };
+module.exports = { avvia, carica, daCartella, indirizzi };

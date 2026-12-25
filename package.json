@@ -8,7 +8,11 @@
   "scripts": {
     "start": "node server.js",
     "apk": "node strumenti/crea-apk.js",
+    "wgt": "node strumenti/crea-wgt.js",
     "controlla": "node strumenti/controlla.js",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

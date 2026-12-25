@@ -6,3 +6,7 @@ android/*.keystore
 *.apk
 *.idsig
 assets/
+
+# app per TV Samsung
+tizen/build/
+*.wgt
